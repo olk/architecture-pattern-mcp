@@ -12,7 +12,7 @@ Architecture design pipeline exposed by the `architecture-pattern` MCP server on
 3. **Evaluate** against quality attributes → per-metric scores, findings, recommendations keyed by area
 4. **Refine** — regenerates while the best score stays below 50, up to `retrieval.max_tries` attempts (config default 3)
 
-40 built-in patterns (one JSON file each in the server's pattern directory), 372 `ArchitectureDomain` slugs, 10 pattern categories, 4 workflow prompts, 11 tools.
+128 built-in patterns (one `*-architecture.json` file each in the server's pattern directory; full catalog in `skill://architecture-pattern-mcp/references/patterns.md`), 372 `ArchitectureDomain` slugs, 10 pattern categories, 4 workflow prompts, 11 tools (9 direct + `list_prompts`/`get_prompt` via the prompts-as-tools transform).
 
 ## OMP constraints (read first)
 
@@ -72,7 +72,7 @@ Device prefix = server name lowercased with `-` → `_` (`architecture-pattern` 
 
 - `requirements` — free text of what the system must do (1–100 000 chars, printable; control/format characters are rejected)
 - `domain` — problem-space tag (1–200 chars, e.g. `data-processing`, `e-commerce-platforms`, `iot-data-processing`); drives BM25 + dense + cross-encoder pattern retrieval over 372 slugs. Results are `{slug, fusion_score, rerank_score}` in `matched_domains`.
-- `style` / `override_style` — architecture decision (1–100 000 chars), one of the 40 `ArchitectureStyle` names; **the same vocabulary as pattern names**, e.g. `microservices`, `event-driven`, `kappa-architecture`, `pipe-and-filter`, `layered-monolith`. `override_style` (design/submit) and `style` (generate) win over the analyse-derived style.
+- `style` / `override_style` — architecture decision (1–100 000 chars), one of the 128 `ArchitectureStyle` names (`skill://architecture-pattern-mcp/references/patterns.md`); **the same vocabulary as pattern names**, e.g. `microservices`, `event-driven`, `kappa-architecture`, `pipe-and-filter`, `layered-monolith`. `override_style` (design/submit) and `style` (generate) win over the analyse-derived style.
 
 An unknown style string is **not** rejected: guidance falls back to a generic default and the override flows into generation. If retrieval's top score is below `retrieval.style_score_threshold` (default 50), the server falls back to `layered-monolith` and sets `is_fallback: true` — expected behaviour, not an error.
 
@@ -110,7 +110,7 @@ Existing design to score?
 | `submit_architecture_design_job` | Start pipeline, returns `job_id` | 0.03 s | default entry point |
 | `get_architecture_design_status` | Poll job; `result` when `completed` | 0.01 s | idempotent |
 | `cancel_architecture_design` | Best-effort cancel at stage boundary | 0.03 s | not idempotent |
-| `list_architecture_patterns` | Minimal pattern view (`name`, `description`) | 0.01 s | idempotent; unknown `category` returns `[]` |
+| `list_architecture_patterns` | Minimal pattern view (`name`, `description`) | 0.01 s | idempotent; unknown `category` returns `[]`; unfiltered = 128 entries (~22 KB, over OMP's cap — always filter) |
 | `get_architecture_pattern` | Full pattern JSON by exact name | 0.01 s | idempotent; unknown name raises `Pattern not found: <name>` |
 | `list_prompts`, `get_prompt` | Workflow prompt templates | fast | tool route for prompt clients |
 
@@ -138,6 +138,7 @@ Existing design to score?
 - `evaluation.recommendations` is a map keyed by area (`{"scalability": [...], "security": [...]}`); `evaluate_architecture` flattens it to a list and scores 0–10
 - `final_style` + `alternative_styles` (`{pattern_name, style, score}` runner-ups) — present a genuine second option instead of an invented comparison
 - `matched_domains`: retrieval slugs with `fusion_score`/`rerank_score`; a low top score (or `is_fallback: true`) explains the `layered-monolith` fallback
+- `style_fallback` / `requirement_weights` (analyse output): `style_fallback: true` means `recommended_style` is the `layered-monolith` fallback even though patterns were returned; `requirement_weights` shows the 0.0–1.0 per-attribute priorities extracted from the requirements
 
 ## Prompts (workflow templates)
 
@@ -156,3 +157,4 @@ Interactive OMP sessions expose each server prompt as a slash command named `<se
 
 - `skill://architecture-pattern-mcp/references/tools.md` — per-tool schemas, exact output fields, error codes, the deadline-failure format, tool annotations, and the design-dict shape
 - `skill://architecture-pattern-mcp/references/workflows.md` — recipes (job trio, raised-timeout one-shot, catalog → generate, evaluate, prompts), result interpretation, and OMP troubleshooting
+- `skill://architecture-pattern-mcp/references/patterns.md` — the 128 pattern names grouped by category, with the name-authority note and per-category counts

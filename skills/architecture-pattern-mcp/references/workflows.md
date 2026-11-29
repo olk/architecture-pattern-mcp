@@ -1,7 +1,7 @@
 # Workflows — architecture-pattern MCP in OMP
 
 Recipes for the four jobs this server is used for. Tool parameters and output fields are in
-`tools.md`; the entry-point rules (deadline, job trio) are in `SKILL.md`.
+`skill://architecture-pattern-mcp/references/tools.md`; the entry-point rules (deadline, job trio) are in `skill://architecture-pattern-mcp/SKILL.md`.
 
 Every call below is a JSON write to a device:
 
@@ -90,8 +90,8 @@ Expect 5–10 minutes; the result carries `design`, `evaluation`, `attempts`, `f
 `quality_metrics`, `final_quality_score`, `matched_domains`, `is_fallback`, `alternative_styles`.
 `override_style` is not validated against the style catalogue at call time: an unknown value flows
 into generation as a generic style instead of erroring, but the design's `overview.style` must
-still validate against the 40 `ArchitectureStyle` values, so prefer a real name from
-`list_architecture_patterns`.
+still validate against the 128 `ArchitectureStyle` values (`skill://architecture-pattern-mcp/references/patterns.md`),
+so prefer a real name from `list_architecture_patterns`.
 
 ---
 
@@ -103,8 +103,10 @@ still validate against the 40 `ArchitectureStyle` values, so prefer a real name 
 {"category": "messaging"}
 ```
 
-→ 5 patterns for `messaging`; unknown categories return `[]`, so a typo looks like an empty
-catalog — cross-check against the 10 valid category values in `tools.md`.
+→ 9 patterns for `messaging` (per-category counts: `skill://architecture-pattern-mcp/references/patterns.md`).
+Always filter: the unfiltered catalog is 128 entries (~22 KB) and exceeds OMP's device-output
+cap. Unknown categories return `[]`, so a typo looks like an empty catalog — cross-check
+against the 10 valid category values in `skill://architecture-pattern-mcp/references/tools.md`.
 
 **Narrow by domain** instead when the category is unclear:
 
@@ -128,7 +130,7 @@ raise the timeout first, Recipe 2):
  "selected_patterns": ["saga", "api-gateway", "event-sourcing"]}
 ```
 
-Pattern names are exact and carry no `-architecture` suffix; useful ones here include `saga`,
+Pattern names are exact — the JSON `name` field is authoritative and filenames do not derive reliably (`saga-pattern-architecture.json` holds `saga`; see `skill://architecture-pattern-mcp/references/patterns.md`). Useful ones here include `saga`,
 `event-driven`, `event-sourcing`, `api-gateway`, `backend-for-frontend`, `service-mesh`,
 `strangler-fig`, `serverless`, `hexagonal`, `pipe-and-filter`, `lambda-architecture`,
 `kappa-architecture`, `modular-monolith`, `microkernel-plugin`. Unknown `selected_patterns`
@@ -163,11 +165,11 @@ score, `metrics` maps attribute → score on a **0–10** scale (including `over
 component it targets). The call is an LLM round trip — measured 196.9 s, so it needs the raised
 timeout from Recipe 2.
 
-Input validation is strict: `overview.style` must be one of the 40 `ArchitectureStyle` values,
+Input validation is strict: `overview.style` must be one of the 128 `ArchitectureStyle` values (`skill://architecture-pattern-mcp/references/patterns.md`),
 `overview.category` one of the 10 categories, `principles` needs at least one entry, and every
 component needs a kebab-case `id` plus a non-empty `responsibilities` list — otherwise
 `ERR_012: overview failed validation` comes back in ~10 ms, before any LLM work. See the design
-dict shape in `tools.md` for the minimum viable payload.
+dict shape in `skill://architecture-pattern-mcp/references/tools.md` for the minimum viable payload.
 
 Report order: state the overall score first, then metrics below ~7 on the 0–10 scale, then the
 recommendations grouped by the component/attribute they target.
@@ -252,7 +254,7 @@ invented comparison.
 | `MCP failure … failure: timeout … Request timeout after 30000ms` | OMP's per-request MCP deadline; server progress notifications do not extend it | use the job trio, or set `"timeout": 900000` (or `0`) for `architecture-pattern` and `/mcp reload`. The aborted call's outcome is unknown — a job submitted before the timeout can still be polled; a one-shot call was discarded |
 | `read mcp://pattern://microservices` says `Pattern not found: microservices` | `pattern://` (and `template://`, `component://`) are registered by both pattern servers; OMP picked the sibling | read patterns via `get_architecture_pattern` |
 | `read mcp://template://layered-architecture-template` says `Template not found` | same sibling collision; the template exists on this server | use a client where the target server is unambiguous, or skip templates |
-| `ERR_012: overview failed validation` on evaluate | hand-written design failed schema validation | use the design dict shape in `tools.md`; check `overview.style`/`category` and component `id`/`responsibilities` |
+| `ERR_012: overview failed validation` on evaluate | hand-written design failed schema validation | use the design dict shape in `skill://architecture-pattern-mcp/references/tools.md`; check `overview.style`/`category` and component `id`/`responsibilities` |
 | `1 validation error for call[analyze] …` (no `ERR_` code) | FastMCP schema validation rejected the argument before the tool ran | fix the argument (blank/stripped requirements, control characters, over-length strings) |
 | Tool list changed / calls fail after an edit to `src/` | OMP keeps stale MCP connections | `/mcp reload` (full) or `/mcp reconnect architecture-pattern` |
 | `ERR_009` | LLM provider problem on the server side (model, credentials, quota) | report the message; do not retry blindly — check the server's generator config |

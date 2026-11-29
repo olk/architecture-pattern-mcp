@@ -1,6 +1,6 @@
 # Tool reference — architecture-pattern MCP server
 
-OMP-native reference for the `architecture-pattern` server. The deadline policy that decides which entry point to use and the domain/style vocabulary live in `SKILL.md`; this file carries the per-tool parameter and output detail. Everything below was read off the running server (11 tools, server version 4.0.2) and the server source.
+OMP-native reference for the `architecture-pattern` server. The deadline policy that decides which entry point to use and the domain/style vocabulary live in `skill://architecture-pattern-mcp/SKILL.md`; this file carries the per-tool parameter and output detail. Everything below was read off the running server (11 tools: 9 direct + `list_prompts`/`get_prompt`) and the server source.
 
 ## How to call a tool
 
@@ -32,8 +32,8 @@ next: Check server health or increase the MCP timeout; the request outcome is un
 
 | Code | Meaning | Tools |
 |------|---------|-------|
-| `ERR_001` | requirements / domain / style failed printable-text validation inside the tool body | analyze, design, evaluate |
-| `ERR_002` | no patterns found for the domain | analyze |
+| `ERR_001` | requirements / domain / style failed printable-text validation inside the tool body | analyze, design, generate, evaluate, submit |
+| — | no patterns found for the domain → non-error fallback output (`recommended_style: layered-monolith`, `is_fallback` + `style_fallback: true`, empty `selected_patterns`); the `ERR_002` label exists only in source docstrings and is never raised | analyze |
 | `ERR_003` | generation failed | generate |
 | `ERR_004` | supplied design does not meet minimum requirements | evaluate |
 | `ERR_009` | LLM provider error (credentials, quota, upstream failure) | analyze, generate, design, evaluate |
@@ -67,11 +67,13 @@ Output (flat object):
 | Field | Content |
 |-------|---------|
 | `recommended_style` | top-scored `ArchitectureStyle` value |
-| `selected_patterns` | top-k patterns (default 5) with their full pattern cards plus `analysis_score` (0–100) |
+| `selected_patterns` | top-k patterns (default 5) with their full pattern cards plus `analysis_score` (0–100), `fusion_score`, `fusion_score_normalized`, `blended_score` (the selection key) |
 | `quality_metrics` | requirements-derived weights per attribute (`maintainability`, `scalability`, `reliability`, `security`, `performance`, `testability`), 0–10 |
 | `matched_domains` | `{slug, fusion_score, rerank_score}` retrieval results |
 | `strengths`, `weaknesses`, `recommendations` | LLM assessment of the requirement set / pattern fit |
 | `is_fallback` | `true` when retrieval scored below the threshold and `layered-monolith` was substituted |
+| `requirement_weights` | per-attribute priorities (0.0–1.0) extracted from the requirements; drove the deterministic scoring |
+| `style_fallback` | `true` when `recommended_style` is the `layered-monolith` fallback rather than the top-scored pattern |
 
 ### `generate_architecture`
 
@@ -109,6 +111,7 @@ Output is **flattened**, unlike the `evaluation` object inside `design_architect
   summary: string;                  // "Overall score: 35.0/100"
   metrics: Record<string, number>;  // per-attribute score on a 0-10 scale, incl. overall_quality
   recommendations: string[];        // flattened from the per-area map, each tagged with component + rationale
+  integrity_findings: string[];     // advisory DIV-N cross-reference violations of the supplied design (empty when clean; never blocks the score)
 }
 ```
 
@@ -126,7 +129,7 @@ Full pipeline in one call: analyse → generate → evaluate → refine. Use it 
 }
 ```
 
-Latency 5–10 minutes: the analyse leg alone measured 66.2 s and a single evaluation 196.9 s, and the pipeline runs both per attempt (up to 3 attempts) → it aborts under OMP's default 30 s deadline. Use the job trio, or raise the server timeout first (see `SKILL.md`). Its tool description recommends using it directly and calls the job trio "only for clients with short request timeouts" — under OMP's deadline that advice is wrong.
+Latency 5–10 minutes: the analyse leg alone measured 66.2 s and a single evaluation 196.9 s, and the pipeline runs both per attempt (up to 3 attempts) → it aborts under OMP's default 30 s deadline. Use the job trio, or raise the server timeout first (see `skill://architecture-pattern-mcp/SKILL.md`). Its tool description recommends using it directly and calls the job trio "only for clients with short request timeouts" — under OMP's deadline that advice is wrong.
 
 Output (same schema as the job's `result`):
 
@@ -202,7 +205,7 @@ Best-effort: the pipeline checks the flag at stage boundaries, so up to one LLM 
 { category?: string | null; domain?: string | null; }
 ```
 
-Returns `[{name, description}]` — a minimal view. Measured: 40 entries, 6.6 KB total (fits OMP's ~10 KB device-output cap in one call). Read-only and idempotent.
+Returns `[{name, description}]` — a minimal view (`description` is the first 120 chars of the pattern's `context`). Measured: 128 entries, ~21.8 KB total — this exceeds OMP's ~10 KB device-output cap, so always pass `category` and/or `domain` (largest category is 23 entries). Read-only and idempotent.
 
 - `category`: one of `messaging`, `structural`, `cloud`, `data`, `ai_cognitive`, `specialized`, `api_gateway`, `coordination`, `dataflow`, `presentation`; an unknown value returns `[]` (not an error) — measured.
 - `domain`: matched against `pattern.suitable_domains`
@@ -215,9 +218,9 @@ Returns `[{name, description}]` — a minimal view. Measured: 40 entries, 6.6 KB
 
 Full pattern JSON (~7 KB each; measured 7.2 KB for `microservices`). Read-only and idempotent. Unknown names raise `Pattern not found: <name>`.
 
-All 40 names: `actor-based`, `aiml-centric`, `api-gateway`, `backend-for-frontend`, `blackboard`, `blockchain-based`, `broker`, `clean-architecture`, `client-server`, `command-query-responsibility-segregation`, `data-mesh`, `edge-computing`, `enterprise-service-bus`, `event-driven`, `event-sourcing`, `half-sync-half-async`, `hexagonal`, `hybrid-cloud`, `kappa-architecture`, `lambda-architecture`, `layered-monolith`, `master-slave`, `microkernel-plugin`, `microservices`, `model-view-controller`, `modular-monolith`, `monolithic`, `multi-cloud`, `pipe-and-filter`, `presentation-abstraction-control`, `reactive-architecture`, `reflection-architecture`, `rule-based-system`, `saga`, `serverless`, `service-mesh`, `service-oriented-architecture`, `space-based`, `strangler-fig`, `task-control-architecture`.
+All 128 names are listed by category in `skill://architecture-pattern-mcp/references/patterns.md` — verify any name there or via `list_architecture_patterns` before passing it as `style`/`override_style`/`selected_patterns`.
 
-The names carry **no** `-architecture` suffix (the files on disk are `<name>-architecture.json`) and match the `ArchitectureStyle` enum used by `style`/`override_style` and `overview.style`.
+Names are the JSON `name` field, which is authoritative — the server looks patterns up by content name, and filenames do not derive reliably (`saga-pattern-architecture.json` holds `saga`, while seven single-suffixed files such as `kappa-architecture.json` hold longer `-architecture` names). Eight names end in `-architecture` (`clean-architecture`, `kappa-architecture`, `lambda-architecture`, `reactive-architecture`, `reflection-architecture`, `service-oriented-architecture`, `task-control-architecture`, `zero-trust-architecture`) — pass them exactly as listed. Names match the `ArchitectureStyle` enum used by `style`/`override_style` and `overview.style`.
 
 Pattern JSON keys: `name`, `category`, `context`, `benefits`, `tradeoffs`, `quality_attributes` (0–10 per attribute, includes `simplicity`), `suitable_domains`, `unsuitable_domains`, `use_cases`, `avoid_when`, `component_types`, `technology_stack`, `anti_patterns`, `migration_from`, `migration_to`, `related_patterns`, `design_principles`, `best_practices`.
 
@@ -227,7 +230,7 @@ The server advertises one concrete resource and three templates:
 
 | URI | Returns |
 |-----|---------|
-| `pattern://` | all patterns as `{uri, name, description}` (40 entries) |
+| `pattern://` | all patterns as `{uri, name, description}` (128 entries) |
 | `pattern://{name}` | full pattern JSON (same as `get_architecture_pattern`) |
 | `template://{name}` | architecture template — exactly one exists: `layered-architecture-template` |
 | `component://{type}` | component blueprint, keyed by the slugified component name |
@@ -242,7 +245,7 @@ read mcp://component://message-queue           → Component blueprint not found
 
 All three exist on this server (verified directly over MCP). Use the tool route (`get_architecture_pattern`, `list_architecture_patterns`) instead of resource reads for patterns; component blueprints have no tool equivalent, so read `component://<slug>` only from a client where the target server is unambiguous.
 
-Component slugs are `lower → strip non-word/space/hyphen → spaces/underscores → hyphens` applied to each `component_types` entry's name (the part before `:`). Verified live: `api-gateway`, `message-broker`, `load-balancer`, `circuit-breaker`, `service-registry`, `event-bus`, `saga-orchestrator`, `cache`. Not valid: `message-queue`, `database`, `orchestrator`, `api-composition` (no such component types).
+Component slugs are `lower → strip non-word/space/hyphen → spaces/underscores → hyphens` (`slugify` in the server's resources module) applied to each `component_types` entry's name (the part before `:`). 910 blueprints across the 128 patterns. Verified live: `api-gateway`, `message-broker`, `load-balancer`, `circuit-breaker`, `service-registry`, `event-bus`, `saga-orchestrator`, `api-composition-layer`, `cache`. Not valid: `message-queue`, `database`, `orchestrator`, `api-composition` (no such component types — note `api-composition-layer` vs `api-composition`).
 
 ## Prompts
 
@@ -251,7 +254,7 @@ Interactive OMP sessions expose each server prompt as a slash command `/architec
 | Prompt | Arguments | Effect |
 |--------|-----------|--------|
 | `design_architecture_workflow` | `requirements*`, `domain` (default `general`), `style` | drives the full design workflow; `style` maps to `override_style` |
-| `explore_pattern_catalog` | `domain`, `category` | catalog discovery with the live 40 pattern names embedded |
+| `explore_pattern_catalog` | `domain`, `category` | catalog discovery with the live 128 pattern names embedded |
 | `evaluate_my_architecture` | `focus` | structures an existing design, then evaluates it |
 | `compare_architecture_styles` | `style_a*`, `style_b*`, `requirements*` | two designs side by side (~2× cost) |
 
@@ -309,7 +312,7 @@ The dict returned by `generate_architecture` (top level) and nested under `resul
 
 Validation rules that matter for hand-written input to `evaluate_architecture` (each violation returns `ERR_012: overview failed validation`):
 
-- `overview.style` — one of the 40 `ArchitectureStyle` values above
+- `overview.style` — one of the 128 `ArchitectureStyle` values (`skill://architecture-pattern-mcp/references/patterns.md`)
 - `overview.category` — one of the 10 `PatternCategory` values listed under `list_architecture_patterns`
 - `overview.principles` — at least one entry; `constraints`, `reasoning` optional
 - `components[].id` — kebab-case (`^[a-z][a-z0-9_-]*$`); `name`, `type`, `description` non-empty; `responsibilities` at least one entry
@@ -329,4 +332,4 @@ Config lives in the server's `config/config.json` (env-overridable) — useful w
 | `tasks.heartbeat_interval_seconds` | `TASKS_HEARTBEAT_INTERVAL_SECONDS` | 30 | progress notifications (other clients only; OMP's deadline ignores them) |
 | `pipeline.timeout_seconds` | `PIPELINE_TIMEOUT_SECONDS` | 1200 | wall-clock budget for one complete design run (all phases, all retries); expiry cancels the run and the call fails with `WorkflowTimeoutError` |
 | `validation.max_retries` | `VALIDATION_MAX_RETRIES` | 2 | LLM-output repair retries on schema violations |
-| `pattern_directory` | `PATTERN_DIRECTORY` | `~/.config/architecture-pattern-mcp/pattern` | where the 40 pattern JSON files live |
+| `pattern_directory` | `PATTERN_DIRECTORY` | `~/.config/architecture-pattern-mcp/pattern` | where the 128 `*-architecture.json` files live (the loader reads `*-architecture.json` only; sibling `.md` files are ignored) |
