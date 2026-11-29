@@ -27,6 +27,7 @@ All embeddings are L2-normalised on the way out so that a FAISS
 ``IndexFlatIP`` inner product equals cosine similarity — the same contract
 the former custom DomainVectorIndex enforced in its own ``_embed`` helper.
 """
+
 from typing import Any
 
 import numpy as np
@@ -104,7 +105,10 @@ class InstructionAwareEmbedding(LiteLLMEmbedding):
 
 TEI_RERANKER_MODEL = "Alibaba-NLP/gte-reranker-modernbert-base"
 
-TEI_EMBEDDER_MODEL = "openai//data/qwen3-embedding-0.6b"
+# Mirrors the in-image model dir (/data/embedding-model in
+# docker/Dockerfile.tei-embed-{gpu,cpu}); part of the embedding-cache
+# fingerprint, so a sidecar model swap must change this string.
+TEI_EMBEDDER_MODEL = "openai//data/embedding-model"
 
 
 def resolve_model_name(provider: str) -> str:

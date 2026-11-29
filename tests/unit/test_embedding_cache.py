@@ -110,7 +110,7 @@ def _manifest_for(embedder: _CountingEmbedding, domains: list[str], *, provider:
     probe = embedder.get_query_embedding(PROBE_TEXT)
     return CacheManifest(
         format_version=CACHE_FORMAT_VERSION,
-        fingerprint=compute_fingerprint(provider, BASE_URL, "openai//data/qwen3-embedding-0.6b", QUERY_INSTRUCTION, ""),
+        fingerprint=compute_fingerprint(provider, BASE_URL, "openai//data/embedding-model", QUERY_INSTRUCTION, ""),
         corpus_sha256=corpus_fingerprint(domains),
         dim=len(probe),
         probe_vector=probe,
@@ -366,8 +366,7 @@ class TestSnapshotRoundTrip:
     def test_non_index_payload_is_a_miss(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         """A snapshot whose index is not a VectorStoreIndex is not adopted."""
         _persist_demo(str(tmp_path), DOMAINS)
-        monkeypatch.setattr("src.patterns.embedding_cache.load_index_from_storage",
-                            lambda *args, **kwargs: object())
+        monkeypatch.setattr("src.patterns.embedding_cache.load_index_from_storage", lambda *args, **kwargs: object())
         assert load_cached_index(str(tmp_path), _make_embedder()) is None
 
     def test_unreadable_snapshot_is_a_miss(self, tmp_path: Path) -> None:
@@ -403,9 +402,7 @@ class TestWarmStartThroughPipeline:
         assert _slugs(warm_result) == _slugs(cold_result)
         assert warm._retrieval_corpus_size == len(DOMAINS)
 
-    def test_snapshot_hits_disk_within_the_cold_build(
-        self, cache_dir: str, embedder: _CountingEmbedding
-    ) -> None:
+    def test_snapshot_hits_disk_within_the_cold_build(self, cache_dir: str, embedder: _CountingEmbedding) -> None:
         """Persist happens immediately after the embedding pass, not on shutdown:
         the manifest + files exist the moment _build_retrievers returns."""
         assert load_manifest(cache_dir) is None
@@ -436,8 +433,7 @@ class TestWarmStartThroughPipeline:
 
         monkeypatch.setattr(StorageContext, "persist", exploding_persist)
         index = build_vector_index(build_domain_nodes(DOMAINS), _make_embedder())
-        assert persist_index(index, str(tmp_path / "cache"),
-                             _manifest_for(_make_embedder(), DOMAINS)) is False
+        assert persist_index(index, str(tmp_path / "cache"), _manifest_for(_make_embedder(), DOMAINS)) is False
         assert load_manifest(str(tmp_path / "cache")) is None
 
     def test_corpus_change_forces_rebuild(self, cache_dir: str, embedder: _CountingEmbedding) -> None:

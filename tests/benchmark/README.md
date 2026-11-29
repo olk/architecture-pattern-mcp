@@ -114,8 +114,10 @@ runners wrap the seams they hand in (retrieval legs, agent, reasoning client).
   (`provenance.error`, counted as a miss, `compare` refuses the arm) — so run one arm at a
   time and keep other CPU-heavy jobs, including ad-hoc retrieval probes, off the machine.
   When another session shares the loopback sidecars, start a private pair from the repository
-  images (`docker run -d -p 127.0.0.1:18091:8080 pattern-tei-embed:latest`; likewise
-  `pattern-tei-rerank:latest` on 18092) and pass
+  images (`docker run -d --gpus all -p 127.0.0.1:18091:8080
+  architecture-pattern-tei-embed-gpu:latest`; likewise
+  `architecture-pattern-tei-rerank-gpu:latest` on 18092 — the `-cpu` mates need no
+  `--gpus` flag) and pass
   `BENCH_EMBED_URL=http://127.0.0.1:18091/v1 BENCH_RERANK_URL=http://127.0.0.1:18092` to
   *both* arms — the manifests record the pair, and the comparison stays same-sidecar.
 - **analyze** — the live wiring stopped after `analyze`: hit (`recommended_style`), the ordered

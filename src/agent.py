@@ -96,9 +96,17 @@ class SoftwareArchitectAgent:
         """
         litellm.suppress_debug_info = True
         litellm_level = getattr(logging, config.litellm_log_level)
-        for _name in ("litellm", "LiteLLM", "httpcore", "httpcore.http11",
-                      "httpx", "openai", "openai._base_client",
-                      "aiosqlite", "asyncio"):
+        for _name in (
+            "litellm",
+            "LiteLLM",
+            "httpcore",
+            "httpcore.http11",
+            "httpx",
+            "openai",
+            "openai._base_client",
+            "aiosqlite",
+            "asyncio",
+        ):
             logging.getLogger(_name).setLevel(litellm_level)
         self._generator = config.generator
         _model = self._generator.config.model
@@ -107,12 +115,20 @@ class SoftwareArchitectAgent:
         self._model_string = f"{self._generator.provider}/{_model}"
         self._validation_config = config.validation
 
+        # NOTE: generator.top_k is deliberately NOT forwarded: litellm rejects it
+        # client-side on the openai/ provider path (BadRequestError), and the
+        # OpenAI API has no such parameter. Mirrors design-pattern-mcp, whose
+        # top_k config knob is likewise never sent.
         additional_kwargs: dict[str, Any] = {
             "top_p": self._generator.config.top_p,
-            "top_k": self._generator.config.top_k,
         }
         if self._generator.config.stream:
             additional_kwargs["stream"] = True
+        # The OpenCode Go gateway (opencode.ai/zen/go) requires the
+        # ``x-opencode-session`` header — without it every call fails 400
+        # MissingSessionID. LiteLLM forwards ``extra_headers`` verbatim.
+        if self._generator.config.session_id:
+            additional_kwargs["extra_headers"] = {"x-opencode-session": self._generator.config.session_id}
 
         self._client = LiteLLM(
             model=self._model_string,
@@ -131,7 +147,7 @@ class SoftwareArchitectAgent:
                 "top_k": self._generator.config.top_k,
                 "has_api_key": bool(self._generator.config.api_key),
                 "has_base_url": bool(self._generator.config.base_url),
-            }
+            },
         )
 
     async def generate_structured[ModelT: BaseModel](
@@ -165,10 +181,9 @@ class SoftwareArchitectAgent:
         # E-9: ERR_009 - LLM provider returned error
         """
         if self._validation_config.retry_on_fail and self._validation_config.max_retries > 0:
+
             async def initial_caller() -> ModelT:
-                return await self._generate_structured_once(
-                    system_prompt, user_prompt, response_schema
-                )
+                return await self._generate_structured_once(system_prompt, user_prompt, response_schema)
 
             async def repair_caller(sp: str, up: str) -> ModelT:
                 return await self._generate_structured_once(sp, up, response_schema)
@@ -184,9 +199,7 @@ class SoftwareArchitectAgent:
                 user_prompt=user_prompt,
             )
 
-        return await self._generate_structured_once(
-            system_prompt, user_prompt, response_schema
-        )
+        return await self._generate_structured_once(system_prompt, user_prompt, response_schema)
 
     async def _generate_structured_once[ModelT: BaseModel](
         self,
@@ -209,7 +222,7 @@ class SoftwareArchitectAgent:
                 extra={
                     "schema_type": response_schema.__name__,
                     "model_string": self._model_string,
-                }
+                },
             )
 
             return cast(ModelT, response.raw)
@@ -217,8 +230,4 @@ class SoftwareArchitectAgent:
         except ValidationError:
             raise
         except Exception as e:
-            raise LLMError(
-                provider=self._generator.provider,
-                error=ERROR_LLM_PROVIDER,
-                provider_message=str(e)
-            ) from e
+            raise LLMError(provider=self._generator.provider, error=ERROR_LLM_PROVIDER, provider_message=str(e)) from e

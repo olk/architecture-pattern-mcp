@@ -21,10 +21,18 @@ services:
     networks: [pattern-tei-shared]
     environment:
       - CONFIG_PATH=/app/config/config.json
-      - GENERATOR_PROVIDER=minimax
-      - GENERATOR_MODEL=minimax/MiniMax-M2.7
-      - GENERATOR_BASE_URL=https://api.minimax.io/v1
-      - GENERATOR_API_KEY=${MINIMAXAI_API_KEY}
+      # Generator (LLM): Muse Spark 1.3 Contributor via the OpenCode Go gateway
+      # (OpenAI-compatible chat completions; the gateway requires the
+      # x-opencode-session header, sent when GENERATOR_SESSION_ID is set). The key
+      # falls back to OPENCODE_API_KEY from the host env or .env; any GENERATOR_*
+      # value overrides it for another provider. provider=openai (not the sibling's
+      # opencode-go): the agent builds the model string as provider/model-suffix and
+      # LiteLLM rejects an unknown provider prefix.
+      - GENERATOR_PROVIDER=${GENERATOR_PROVIDER:-openai}
+      - GENERATOR_MODEL=${GENERATOR_MODEL:-openai/muse-spark-1.3-contributor}
+      - GENERATOR_BASE_URL=${GENERATOR_BASE_URL:-https://opencode.ai/zen/go/v1}
+      - GENERATOR_API_KEY=${GENERATOR_API_KEY:-${OPENCODE_API_KEY:-}}
+      - GENERATOR_SESSION_ID=${GENERATOR_SESSION_ID:-architecture-pattern-mcp}
       - GENERATOR_TEMPERATURE=0.1
       - GENERATOR_TOP_P=1.0
       - GENERATOR_TOP_K=20
@@ -35,7 +43,9 @@ services:
       # AUTO_TRUNCATE, etc.) is configured there via the same env-var names used
       # in the Dockerfile.ENV block of the pattern-tei-infra build.
       - EMBEDDER_BASE_URL=http://pattern-tei-embed:8080/v1
-      - EMBEDDER_BATCH_SIZE=8
+      # Client batch for the GPU pair (default 8); with the CPU lane overlay
+      # (systemd/docker-compose.cpu.yml) it drops to 4 for candle-on-CPU.
+      - EMBEDDER_BATCH_SIZE=${EMBED_CLIENT_BATCH_SIZE:-8}
       - EMBEDDER_API_KEY=not-needed
 
       # Embedding-index snapshot cache: the dense retrieval leg is persisted

@@ -5,6 +5,9 @@
 #   docker compose -f docker/docker-compose.yml -f docker/docker-compose.benchmark.yml \
 #     up -d pattern-tei-embed pattern-tei-rerank
 #
+# (on GPU-less hosts also merge `-f docker/docker-compose.cpu.yml`, or run
+# `make benchmark-sidecars-up BENCH_OVERLAY="-f docker/docker-compose.cpu.yml"`).
+#
 # The published ports are bound to 127.0.0.1 on purpose: a benchmark must never expose
 # the unauthenticated sidecars beyond the workstation. Override the host ports with
 # BENCH_EMBED_PORT / BENCH_RERANK_PORT (the runner's defaults live in the Makefile:
@@ -22,7 +25,7 @@ services:
 
   pattern-tei-embed:
     ports:
-      - "127.0.0.1:${BENCH_EMBED_PORT:-18081}:8080"    # container port is the base file's 8080
+      - "127.0.0.1:${BENCH_EMBED_PORT:-18081}:8080" # container port is the base file's 8080
 
   pattern-tei-rerank:
     ports:

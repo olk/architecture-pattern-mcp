@@ -73,7 +73,7 @@ Pick one path in `INSTALL.md`:
 - **Path A — Compose stack** (`:8820`): evaluating / developing, no sudo needed. Own TEI sidecar copies.
 - **Path B — systemd stack** (`:8810`): persistent host service, starts at boot, needs `sudo`. Uses the shared `pattern-tei-infra` TEI stack.
 
-The agent needs a repo clone, Docker ≥ v2.20 with group membership, ~5 GB free, a `MINIMAXAI_API_KEY` (or another provider per `INSTALL.md#switching-the-generator-llm`), and linux/amd64 (on arm64 it builds locally via `make docker-build-all`). After install, continue with [Connect Your Agent](#-connect-your-agent) below.
+The agent needs a repo clone, Docker ≥ v2.20 with group membership, ~5 GB free, an `OPENCODE_API_KEY` (or another provider per `INSTALL.md#switching-the-generator-llm`), and linux/amd64 (on arm64 it builds locally via `make docker-build-all`). After install, continue with [Connect Your Agent](#-connect-your-agent) below.
 
 ---
 
@@ -431,7 +431,7 @@ Run both servers side by side (dev host ports `:8820` architecture, `:8062` desi
 make docker-build
 
 # Run with your API key
-MINIMAXAI_API_KEY=your_key docker compose -f docker/docker-compose.yml up -d
+OPENCODE_API_KEY=your_key docker compose -f docker/docker-compose.yml up -d
 ```
 
 ### Local Development (uv)
@@ -461,9 +461,9 @@ The TEI embedder (Qwen3-Embedding-0.6B) is required for domain-scoped pattern re
 
 The retrieval legs are built at server startup: BM25 always, the FAISS dense leg from the [embedding-index cache](#embedding-index-cache-dense-retrieval-snapshot) when a valid snapshot exists (otherwise embedded from scratch). Startup stays fail-fast — every start makes one probe embedding call, so a misconfigured or unreachable TEI sidecar aborts warmup rather than breaking the user's first design request. Docker compose's `service_healthy` dependency ordering guarantees TEI is ready before the app starts.
 
-> **TEI startup:** both sidecar images (`docker/Dockerfile.tei-embed`, `docker/Dockerfile.tei-rerank`) ship a self-built TEI router (v1.9.4 + unmerged [PR #884](https://github.com/huggingface/text-embeddings-inference/pull/884)) with `WARMUP_TOKENS=0` by default — this skips the synthetic warmup pass (measured ~131 s embed / ~78 s rerank) so containers become ready after weight load only. Override per sidecar via `TEI_WARMUP_TOKENS` / `TEI_RERANK_WARMUP_TOKENS` (positive N warms with N tokens instead; values > `MAX_BATCH_TOKENS` are rejected at startup).
+> **TEI startup:** the sidecar images (`docker/Dockerfile.tei-embed-gpu`, `docker/Dockerfile.tei-rerank-gpu`, with `-cpu` mates for GPU-less hosts) ship a self-built TEI router (v1.9.4 + unmerged [PR #884](https://github.com/huggingface/text-embeddings-inference/pull/884)) with `WARMUP_TOKENS=0` by default — this skips the synthetic warmup pass (measured ~131 s embed / ~78 s rerank) so containers become ready after weight load only. Override per sidecar via `TEI_WARMUP_TOKENS` / `TEI_RERANK_WARMUP_TOKENS` (positive N warms with N tokens instead; values > `MAX_BATCH_TOKENS` are rejected at startup).
 
-**GPU TEI:** the shipped sidecars are CPU images (`FROM ghcr.io/huggingface/text-embeddings-inference:cpu-1.9`, ORT backend — batch cap 8 for this model) and the Stage-0 router is built CPU-only (`--features ort,http`). This repo ships **no GPU build path** — running on CUDA would require changing the runtime base image to `:cuda-1.9` *and* rebuilding the router with the CUDA feature set, which is not a supported recipe here (only `design-pattern-mcp-local` ships one: `make docker-build-tei-embed-gpu`). A stock upstream TEI image without [PR #884](https://github.com/huggingface/text-embeddings-inference/pull/884) silently ignores `WARMUP_TOKENS`.
+**GPU TEI:** the default sidecars are CUDA images (`cuda-1.9` base) with a self-built router built for sm_61 as the minimum — this host's GTX 1080 Ti (compute capability 6.1) sits below the stock image's 75 floor, so the router is compiled from the same TEI tag with the non-flash CUDA feature set and overwrites the stock binary. The embedded PTX JIT-compiles on newer cards, so the same image serves sm >= 61 (Ampere/Ada/Hopper/Blackwell); sm_60 and below are unsupported. First model load on a newer card pays a one-time JIT compile, and sm_61 is the only hardware tested so far. Both serve safetensors weights through candle (no ONNX). `make docker-up` requires an NVIDIA GPU via the container toolkit (CDI reservation in `docker/docker-compose.yml`). GPU-less hosts use the CPU pair instead (`docker/Dockerfile.tei-*-cpu`, candle backend, same safetensors repos, local build only — only `-gpu` is published) via `make docker-build-tei-cpu` + `make docker-up-cpu`; the embedding-index cache is shared between lanes, so switching never re-embeds.
 
 **Already-running embedder/reranker:** when embedding and reranking endpoints already run on other servers, point the MCP server at them and skip the sidecars (`docker/docker-compose.hub.yml` starts the MCP server only and wires exactly this). The remote embedder must be TEI serving the same model — keep `EMBEDDER_PROVIDER=tei` and set `EMBEDDER_BASE_URL` to its OpenAI-compatible route (dev-compose convention: `http://<host>:8080/v1`; the `config.json` default is the bare `http://pattern-tei-embed:8080`). This server's embedder config has **no `model` field** (`src/patterns/embedder.py::build_embedder` sends an empty model name for the non-`tei` providers), so `openai` / `ollama` / `vllm` / `hosted_vllm` cannot address an arbitrary remote model without a code change. The reranker is **not** a LiteLLM client — it POSTs `{RERANKER_BASE_URL}/rerank` directly (default `http://pattern-tei-rerank:8080`, no `/v1`); provider/model syntax in the [LiteLLM embedding docs](https://docs.litellm.ai/docs/embedding/supported_embedding) applies to the embedder only. `EMBEDDER_API_KEY` is forwarded as the LiteLLM `api_key` (any non-empty string satisfies a no-auth TEI).
 
@@ -527,7 +527,7 @@ If the configured model already contains a provider prefix (e.g. `openai/gpt-4o-
 
 - **Provider list, model names, and the exact `<provider>/<model>` syntax:** [LiteLLM Providers documentation](https://docs.litellm.ai/docs/providers)
 - Custom/OpenAI-compatible endpoints (proxies, vLLM, Ollama, …): set `GENERATOR_BASE_URL` (`generator.config.base_url`) — it is passed as the LiteLLM `api_base`
-- `GENERATOR_API_KEY` is passed as the LiteLLM `api_key`; `temperature`, `top_p`, `top_k`, and `stream` map to the corresponding LiteLLM parameters
+- `GENERATOR_API_KEY` is passed as the LiteLLM `api_key`; `temperature`, `top_p`, and `stream` map to the corresponding LiteLLM parameters (`top_k` is accepted for config compatibility but not forwarded — LiteLLM rejects it on the `openai/` provider path)
 
 ### Key environment variables
 
@@ -539,8 +539,9 @@ If the configured model already contains a provider prefix (e.g. `openai/gpt-4o-
 | `GENERATOR_MODEL` | `gpt-4o-mini` | Model name; final model string is `<GENERATOR_PROVIDER>/<GENERATOR_MODEL>` (LiteLLM syntax) |
 | `GENERATOR_TEMPERATURE` | `0.1` | Sampling temperature |
 | `GENERATOR_TOP_P` | `1.0` | Top-p sampling |
-| `GENERATOR_TOP_K` | `20` | Top-k sampling |
+| `GENERATOR_TOP_K` | `20` | Top-k sampling (accepted, currently not forwarded to the provider) |
 | `GENERATOR_STREAM` | `false` | Enable streaming responses |
+| `GENERATOR_SESSION_ID` | *(empty)* | `x-opencode-session` header value for the OpenCode Go gateway (empty = no header) |
 | `EMBEDDER_PROVIDER` | `tei` | Embedder provider |
 | `EMBEDDER_BASE_URL` | `http://127.0.0.1:8080` | TEI embedder URL |
 | `EMBEDDER_BATCH_SIZE` | `16` | Embedding batch size |
@@ -842,9 +843,12 @@ docker compose -f docker/docker-compose.yml logs pattern-tei
 | `make client-analyze` | Run the analyze-only MCP client demo (requires server running) |
 | `make client-design` | Run the synchronous design_architecture client demo (long-running; requires server running) |
 | `make docker-build` | Build the MCP server Docker image |
-| `make docker-build-all` | Build MCP server + TEI embedder images |
+| `make docker-build-tei` | Build both GPU TEI sidecar images (CUDA pair, the default) |
+| `make docker-build-tei-cpu` | Build both CPU TEI sidecar images (no GPU needed) |
+| `make docker-build-all` | Build every image: server + GPU + CPU TEI pairs |
 | `make docker-publish` | Push image to Docker Hub + GHCR (version + latest) |
-| `make docker-up` | Build and start all services |
+| `make docker-up` | Build and start all services (GPU lane) |
+| `make docker-up-cpu` | Build and start all services on the CPU pair (no GPU needed) |
 | `make docker-down` | Stop all services |
 **Development workflow:**
 
@@ -867,12 +871,12 @@ All three images are published to two registries simultaneously:
 | Image | Docker Hub | GHCR | Tags |
 |---|---|---|---|
 | MCP server | `olkowa/architecture-pattern-mcp` | `ghcr.io/olk/architecture-pattern-mcp` | `$(DOCKER_TAG)`, `latest` |
-| TEI embedder | `olkowa/pattern-tei-embed` | `ghcr.io/olk/pattern-tei-embed` | `$(DOCKER_TAG)`, `latest` |
-| TEI reranker | `olkowa/pattern-tei-rerank` | `ghcr.io/olk/pattern-tei-rerank` | `$(DOCKER_TAG)`, `latest` |
+| TEI embedder | `olkowa/pattern-tei-embed-gpu` | `ghcr.io/olk/pattern-tei-embed-gpu` | `$(DOCKER_TAG)`, `latest` |
+| TEI reranker | `olkowa/pattern-tei-rerank-gpu` | `ghcr.io/olk/pattern-tei-rerank-gpu` | `$(DOCKER_TAG)`, `latest` |
 
-All three images share the same `$(DOCKER_TAG)` (the version from `pyproject.toml`), so `tei:1.0.3` always ships with `mcp:1.0.3`. Blob deduplication keeps re-tagging unchanged TEI images cheap.
+All three images share the same `$(DOCKER_TAG)` (the version from `pyproject.toml`), so `tei:1.1.5` always ships with `mcp:1.1.5`. The `-gpu` repos are shared with the sibling `design-pattern-mcp` (identical models, identical TEI tag); the un-suffixed `pattern-tei-*` repos hold the retired ORT/ONNX builds. Blob deduplication keeps re-tagging unchanged TEI images cheap, and TEI pushes can be skipped when the sidecars are unchanged.
 
-> **Bandwidth note:** the TEI embedder image is ~5 GB (ONNX fp32 weights baked in). First push to each registry is ~5 GB upload. Subsequent pushes are incremental — only changed layers are transferred.
+> **Bandwidth note:** the TEI embedder image is ~7.3 GB (safetensors weights baked in; reranker ~6.7 GB — sibling-measured for the identical model pair). First push to each registry is ~7 GB upload. Subsequent pushes are incremental — only changed layers are transferred.
 
 ### Prerequisites
 
@@ -996,7 +1000,7 @@ sudo install -m 644 ~/.config/architecture-pattern-mcp/config.json /etc/architec
 sudo install -o root -g docker -m 640 /dev/null /etc/architecture-pattern-mcp/.env
 sudo $EDITOR /etc/architecture-pattern-mcp/.env
 # Contents:
-#   MINIMAXAI_API_KEY=sk-...
+#   OPENCODE_API_KEY=sk-...
 #   COMPOSE_PROJECT_NAME=apmcp-systemd
 
 # 4. Install and enable the service.

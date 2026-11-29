@@ -47,6 +47,7 @@ from src.config import ServerConfig
 
 class ResponseSchema(BaseModel):
     """Test schema for generate_structured method validation."""
+
     name: str
     description: str
     score: float
@@ -67,7 +68,7 @@ class TestSoftwareArchitectAgentInit:
         """
         config = ServerConfig(
             generator={"provider": "openai", "config": {"model": "gpt-4", "temperature": 0.1}},
-            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}}
+            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}},
         )
 
         agent = SoftwareArchitectAgent(config)
@@ -83,7 +84,8 @@ class TestSoftwareArchitectAgentInit:
         # Scenario: Verify model string is correctly formatted
         """
         config = ServerConfig(
-            generator={"provider": "anthropic", "config": {"model": "claude-3-opus", "temperature": 0.5}}, embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}}
+            generator={"provider": "anthropic", "config": {"model": "claude-3-opus", "temperature": 0.5}},
+            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}},
         )
 
         agent = SoftwareArchitectAgent(config)
@@ -105,9 +107,9 @@ class TestSoftwareArchitectAgentInit:
                     "top_k": 10,
                     "api_key": "sk-test",
                     "base_url": "https://api.openai.com/v1",
-                }
+                },
             },
-            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}}
+            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}},
         )
 
         agent = SoftwareArchitectAgent(config)
@@ -116,6 +118,36 @@ class TestSoftwareArchitectAgentInit:
         assert agent._generator.config.top_k == 10
         assert agent._generator.config.api_key == "sk-test"
         assert agent._generator.config.base_url == "https://api.openai.com/v1"
+
+
+class TestGatewayHeaderAndTopK:
+    """OpenCode Go gateway wiring: session header forwarded, top_k never sent.
+
+    The gateway requires the ``x-opencode-session`` header (400 MissingSessionID
+    without it); litellm rejects ``top_k`` client-side on the openai/ provider
+    path, so it is never forwarded (mirrors design-pattern-mcp).
+    """
+
+    def _make_config(self, **overrides):
+        inner = {"model": "muse-spark-1.3-contributor", "temperature": 0.1}
+        inner.update(overrides)
+        return ServerConfig(
+            generator={"provider": "openai", "config": inner},
+            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}},
+        )
+
+    def test_session_header_forwarded_when_set(self):
+        agent = SoftwareArchitectAgent(self._make_config(session_id="architecture-pattern-mcp"))
+        headers = agent._client.additional_kwargs["extra_headers"]
+        assert headers == {"x-opencode-session": "architecture-pattern-mcp"}
+
+    def test_no_session_header_when_empty(self):
+        agent = SoftwareArchitectAgent(self._make_config())
+        assert "extra_headers" not in agent._client.additional_kwargs
+
+    def test_top_k_never_forwarded(self):
+        agent = SoftwareArchitectAgent(self._make_config(top_k=10))
+        assert "top_k" not in agent._client.additional_kwargs
 
 
 class TestLitellmDebugSilence:
@@ -163,9 +195,7 @@ class TestLitellmDebugSilence:
             litellm_log_level="DEBUG",
         )
         SoftwareArchitectAgent(config)
-        assert (
-            logging_mod.getLogger("litellm").getEffectiveLevel() == logging_mod.DEBUG
-        )
+        assert logging_mod.getLogger("litellm").getEffectiveLevel() == logging_mod.DEBUG
 
     def test_litellm_log_level_validated_and_uppercased(self):
         from pydantic import ValidationError
@@ -200,7 +230,7 @@ class TestGenerateStructured:
         """
         config = ServerConfig(
             generator={"provider": "openai", "config": {"model": "gpt-4", "temperature": 0.1}},
-            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}}
+            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}},
         )
         agent = SoftwareArchitectAgent(config)
 
@@ -218,7 +248,7 @@ class TestGenerateStructured:
             result = await agent.generate_structured(
                 system_prompt="You are a helpful assistant.",
                 user_prompt="Generate a test response.",
-                response_schema=ResponseSchema
+                response_schema=ResponseSchema,
             )
 
             assert isinstance(result, ResponseSchema)
@@ -237,7 +267,7 @@ class TestGenerateStructured:
         """
         config = ServerConfig(
             generator={"provider": "openai", "config": {"model": "gpt-4", "temperature": 0.1}},
-            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}}
+            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}},
         )
         agent = SoftwareArchitectAgent(config)
 
@@ -259,9 +289,7 @@ class TestGenerateStructured:
 
         try:
             await agent.generate_structured(
-                system_prompt="System prompt",
-                user_prompt="User prompt",
-                response_schema=ResponseSchema
+                system_prompt="System prompt", user_prompt="User prompt", response_schema=ResponseSchema
             )
 
             assert len(achat_calls) == 1
@@ -289,7 +317,7 @@ class TestErrorMapping:
         """
         config = ServerConfig(
             generator={"provider": "openai", "config": {"model": "gpt-4", "temperature": 0.1}},
-            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}}
+            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}},
         )
         agent = SoftwareArchitectAgent(config)
 
@@ -303,9 +331,7 @@ class TestErrorMapping:
         try:
             with pytest.raises(LLMError) as exc_info:
                 await agent.generate_structured(
-                    system_prompt="System",
-                    user_prompt="User",
-                    response_schema=ResponseSchema
+                    system_prompt="System", user_prompt="User", response_schema=ResponseSchema
                 )
 
             assert exc_info.value.error == ERROR_LLM_PROVIDER
@@ -325,7 +351,7 @@ class TestErrorMapping:
         """
         config = ServerConfig(
             generator={"provider": "openai", "config": {"model": "gpt-4", "temperature": 0.1}},
-            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}}
+            embedder={"provider": "tei", "config": {"base_url": "http://localhost:8080"}},
         )
         agent = SoftwareArchitectAgent(config)
 
@@ -343,9 +369,7 @@ class TestErrorMapping:
         try:
             with pytest.raises(ValidationError):
                 await agent.generate_structured(
-                    system_prompt="System",
-                    user_prompt="User",
-                    response_schema=ResponseSchema
+                    system_prompt="System", user_prompt="User", response_schema=ResponseSchema
                 )
         finally:
             agent._client = original_client
@@ -362,11 +386,7 @@ class TestLLMError:
         # E-9: LLMError has provider, error, provider_message attributes
         # Scenario: Create and verify LLMError attributes
         """
-        error = LLMError(
-            provider="openai",
-            error="ERR_009",
-            provider_message="API key invalid"
-        )
+        error = LLMError(provider="openai", error="ERR_009", provider_message="API key invalid")
 
         assert error.provider == "openai"
         assert error.error == "ERR_009"

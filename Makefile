@@ -20,9 +20,10 @@
 	benchmark-selfcheck benchmark-offline benchmark-sidecars-up benchmark-live \
 	benchmark-analyze benchmark-e2e benchmark-draft benchmark-compare \
 	client-analyze client-design docker-build docker-build-tei \
-	docker-build-all docker-publish docker-publish-tei \
-	docker-publish-all \
-	docker-up docker-down docker-logs docker-logs-follow \
+	docker-build-tei-embed-gpu docker-build-tei-embed-cpu \
+	docker-build-tei-rerank-gpu docker-build-tei-rerank-cpu docker-build-tei-cpu \
+	docker-build-all docker-publish docker-publish-all \
+	docker-up docker-up-gpu docker-up-cpu docker-down docker-logs docker-logs-follow \
 	docker-rm clean
 
 COMPOSE := docker compose -f docker/docker-compose.yml
@@ -33,12 +34,41 @@ DOCKER_TAG      := $(shell grep -m 1 '^version' pyproject.toml | sed -E 's/.*"([
 DOCKER_HUB_REPO := olkowa/architecture-pattern-mcp
 GHCR_REPO       := ghcr.io/olk/architecture-pattern-mcp
 
-TEI_EMBED_IMAGE      := pattern-tei-embed
-TEI_RERANK_IMAGE     := pattern-tei-rerank
-TEI_EMBED_HUB_REPO   := olkowa/pattern-tei-embed
-TEI_EMBED_GHCR_REPO  := ghcr.io/olk/pattern-tei-embed
-TEI_RERANK_HUB_REPO  := olkowa/pattern-tei-rerank
-TEI_RERANK_GHCR_REPO := ghcr.io/olk/pattern-tei-rerank
+# Local TEI image names: the lane is part of the NAME, never the tag. The -gpu
+# pair (CUDA) and the -cpu pair (candle) both carry :$(DOCKER_TAG) and :latest;
+# the compose files default to :latest. Only the GPU pair is published, under
+# the same $(DOCKER_TAG) as the server — into the -gpu repos shared with the
+# sibling design-pattern-mcp (identical models, identical TEI tag). The
+# un-suffixed olkowa/pattern-tei-* repos hold the retired ORT/ONNX builds.
+TEI_EMBED_IMAGE      := architecture-pattern-tei-embed-gpu
+TEI_RERANK_IMAGE     := architecture-pattern-tei-rerank-gpu
+TEI_EMBED_IMAGE_CPU  := architecture-pattern-tei-embed-cpu
+TEI_RERANK_IMAGE_CPU := architecture-pattern-tei-rerank-cpu
+TEI_EMBED_HUB_REPO   := olkowa/pattern-tei-embed-gpu
+TEI_EMBED_GHCR_REPO  := ghcr.io/olk/pattern-tei-embed-gpu
+TEI_RERANK_HUB_REPO  := olkowa/pattern-tei-rerank-gpu
+TEI_RERANK_GHCR_REPO := ghcr.io/olk/pattern-tei-rerank-gpu
+
+EMBED_MODEL_REPO   ?= Qwen/Qwen3-Embedding-0.6B
+EMBED_POOLING      ?= last-token
+EMBED_DTYPE        ?= float32
+EMBED_TEI_BASE     ?= ghcr.io/huggingface/text-embeddings-inference:cuda-1.9
+EMBED_TEI_BASE_CPU ?= ghcr.io/huggingface/text-embeddings-inference:cpu-1.9
+CUDA_COMPUTE_CAP   ?= 61   # minimum arch served by the -gpu pair (sm >= 61 via PTX JIT)
+
+# HF Hub token for authenticated model downloads (higher rate limits, gated repos).
+# File holds the raw token only, no key=value. Empty/missing file = anonymous
+# download (fine for the pinned public repos, just the huggingface_hub warning).
+# Every HF-fetching Dockerfile (tei-embed, tei-rerank) reads it via
+# `RUN --mount=type=secret,id=hf_token`; the secret is mounted per-RUN, never baked
+# into a layer.
+comma := ,
+HF_TOKEN_FILE ?= $(HOME)/.cache/hf_token
+# Resolve to --secret when the file exists and is non-empty. A missing default
+# is fine (anonymous download); but an explicitly-set missing path is a typo,
+# so fail instead of silently going anonymous. Recursive (=, not :=) so the
+# error fires only when a docker-build recipe expands HF_SECRET_ARG.
+HF_SECRET_ARG = $(if $(shell test -s "$(HF_TOKEN_FILE)" && echo yes),--secret id=hf_token$(comma)src=$(HF_TOKEN_FILE),$(if $(filter-out file,$(origin HF_TOKEN_FILE)),$(error HF_TOKEN_FILE="$(HF_TOKEN_FILE)" is missing or empty)))
 
 .DEFAULT_GOAL := help
 
@@ -248,17 +278,42 @@ docker-build: ## Build MCP server Docker image with dev dependencies
 	docker build --target production -f Dockerfile -t $(DOCKER_IMAGE):$(DOCKER_TAG) .
 	docker build --target production -f Dockerfile -t $(DOCKER_IMAGE):latest .
 
-docker-build-tei: ## Build both TEI images (embedder + reranker)
-	docker build -f docker/Dockerfile.tei-embed \
-		-t $(TEI_EMBED_IMAGE):$(DOCKER_TAG) \
-		-t $(TEI_EMBED_IMAGE):latest .
-	docker build -f docker/Dockerfile.tei-rerank \
-		-t $(TEI_RERANK_IMAGE):$(DOCKER_TAG) \
-		-t $(TEI_RERANK_IMAGE):latest .
+docker-build-tei-embed-gpu: ## Build the GPU TEI embed sidecar image (architecture-pattern-tei-embed-gpu)
+	docker build -f docker/Dockerfile.tei-embed-gpu $(HF_SECRET_ARG) \
+		--build-arg EMBED_MODEL_REPO=$(EMBED_MODEL_REPO) \
+		--build-arg EMBED_POOLING=$(EMBED_POOLING) \
+		--build-arg EMBED_DTYPE=$(EMBED_DTYPE) \
+		--build-arg TEI_BASE_IMAGE=$(EMBED_TEI_BASE) \
+		--build-arg CUDA_COMPUTE_CAP=$(CUDA_COMPUTE_CAP) \
+		-t $(TEI_EMBED_IMAGE):$(DOCKER_TAG) -t $(TEI_EMBED_IMAGE):latest .
 
-docker-build-all: ## Build all Docker images
-	@echo "==> [1/2] docker-build (MCP server)"; $(MAKE) --no-print-directory docker-build
-	@echo "==> [2/2] docker-build-tei";          $(MAKE) --no-print-directory docker-build-tei
+docker-build-tei-embed-cpu: ## Build the CPU TEI embed sidecar image (architecture-pattern-tei-embed-cpu; same model repo, shared cache)
+	docker build -f docker/Dockerfile.tei-embed-cpu $(HF_SECRET_ARG) \
+		--build-arg EMBED_MODEL_REPO=$(EMBED_MODEL_REPO) \
+		--build-arg EMBED_POOLING=$(EMBED_POOLING) \
+		--build-arg EMBED_DTYPE=$(EMBED_DTYPE) \
+		--build-arg TEI_BASE_IMAGE=$(EMBED_TEI_BASE_CPU) \
+		-t $(TEI_EMBED_IMAGE_CPU):$(DOCKER_TAG) -t $(TEI_EMBED_IMAGE_CPU):latest .
+
+docker-build-tei-rerank-gpu: ## Build the GPU TEI rerank sidecar image (architecture-pattern-tei-rerank-gpu)
+	docker build -f docker/Dockerfile.tei-rerank-gpu $(HF_SECRET_ARG) \
+		--build-arg TEI_BASE_IMAGE=$(EMBED_TEI_BASE) \
+		--build-arg CUDA_COMPUTE_CAP=$(CUDA_COMPUTE_CAP) \
+		-t $(TEI_RERANK_IMAGE):$(DOCKER_TAG) -t $(TEI_RERANK_IMAGE):latest .
+
+docker-build-tei-rerank-cpu: ## Build the CPU TEI rerank sidecar image (architecture-pattern-tei-rerank-cpu)
+	docker build -f docker/Dockerfile.tei-rerank-cpu $(HF_SECRET_ARG) \
+		--build-arg TEI_BASE_IMAGE=$(EMBED_TEI_BASE_CPU) \
+		-t $(TEI_RERANK_IMAGE_CPU):$(DOCKER_TAG) -t $(TEI_RERANK_IMAGE_CPU):latest .
+
+docker-build-tei: docker-build-tei-embed-gpu docker-build-tei-rerank-gpu ## Build both TEI sidecar images (CUDA pair, the default)
+
+docker-build-tei-cpu: docker-build-tei-embed-cpu docker-build-tei-rerank-cpu ## Build both CPU TEI sidecar images (architecture-pattern-tei-embed-cpu, architecture-pattern-tei-rerank-cpu)
+
+docker-build-all: ## Build all Docker images (server + GPU + CPU TEI pairs)
+	@echo "==> [1/3] docker-build (MCP server)"; $(MAKE) --no-print-directory docker-build
+	@echo "==> [2/3] docker-build-tei (GPU pair)"; $(MAKE) --no-print-directory docker-build-tei
+	@echo "==> [3/3] docker-build-tei-cpu";      $(MAKE) --no-print-directory docker-build-tei-cpu
 
 # Tag and push a local image to both Docker Hub and GHCR.
 # Args: local_image hub_repo ghcr_repo
@@ -294,17 +349,15 @@ docker-publish: docker-build ## Push MCP server image to Docker Hub + GHCR + git
 	mcp-publisher login github
 	mcp-publisher publish
 
-docker-publish-tei: docker-build-tei ## Push both TEI images to Docker Hub + GHCR
-	docker login -u olkowa
-	docker login ghcr.io -u olk
-	$(call publish-image,$(TEI_EMBED_IMAGE),$(TEI_EMBED_HUB_REPO),$(TEI_EMBED_GHCR_REPO))
-	$(call publish-image,$(TEI_RERANK_IMAGE),$(TEI_RERANK_HUB_REPO),$(TEI_RERANK_GHCR_REPO))
-	docker logout ghcr.io
+docker-publish-all: docker-publish ## Build and push all three images
 
-docker-publish-all: docker-publish docker-publish-tei ## Build and push all three images
-
-docker-up: ## Start services with docker compose
+docker-up-gpu: ## Start the dev stack on the GPU pair (requires make docker-build-all once)
 	$(COMPOSE) up -d --build
+
+docker-up: docker-up-gpu ## Start the dev stack (GPU lane; alias of docker-up-gpu)
+
+docker-up-cpu: ## Start the dev stack on the CPU pair (-cpu images, no GPU needed)
+	$(COMPOSE) -f docker/docker-compose.cpu.yml up -d --build
 
 docker-down: ## Stop services with docker compose
 	$(COMPOSE) down
@@ -325,6 +378,10 @@ docker-rm: ## Remove Docker image
 BENCH_RUNS         ?= data/benchmark-runs
 BENCH_SCENARIOS    ?= tests/benchmark/scenarios/seed.json
 BENCH_COMPOSE      := docker compose -f docker/docker-compose.yml -f docker/docker-compose.benchmark.yml
+# Extra compose file(s) for the benchmark sidecars (e.g. the CPU lane on
+# GPU-less hosts):
+#   make benchmark-sidecars-up BENCH_OVERLAY="-f docker/docker-compose.cpu.yml"
+BENCH_OVERLAY      ?=
 BENCH_EMBED_URL    ?= http://127.0.0.1:18081/v1
 BENCH_RERANK_URL   ?= http://127.0.0.1:18082
 BENCH_MODE         ?= live
@@ -341,20 +398,20 @@ benchmark-offline: ## Benchmark: deterministic offline plumbing run (FLIP=<scena
 		--scenarios $(BENCH_SCENARIOS) $(if $(FLIP),--flip $(FLIP),) $(BENCH_RUN_ARGS)
 
 # Needs the TEI sidecars reachable on loopback (benchmark-sidecars-up) plus a warm dense cache and
-# the generator key (DEEPSEEK_API_KEY in the environment); the runner refuses to start against a
+# the generator key (OPENCODE_API_KEY in the environment); the runner refuses to start against a
 # cold cache.
 benchmark-sidecars-up: ## Benchmark: publish the TEI sidecars on loopback (additive compose override)
-	$(BENCH_COMPOSE) up -d pattern-tei-embed pattern-tei-rerank
+	$(BENCH_COMPOSE) $(BENCH_OVERLAY) up -d pattern-tei-embed pattern-tei-rerank
 
-# Provider defaults: DeepSeek V4.1 Flash via its OpenAI-compatible endpoint (key from
-# DEEPSEEK_API_KEY). MiniMax suffered repeated malformed-JSON generation faults during live
-# Stage-0 arms (2026-09-27: three ArchitectureDesignResponse faults inside one 6-scenario
-# window); DeepSeek is the replacement default. Structured output runs through llama-index
-# function calling, so the prompts ask for the response-schema function call by name — the
-# earlier JSON-as-reply-text wording made DeepSeek answer with plain-text JSON and no tool
-# call on half the EVALUATE calls (self-healing retries, ~20-30 s each). docker/docker-compose.yml
-# still wires the dev stack to MiniMax — align it separately if desired; any GENERATOR_* value
-# already in the environment wins. CONFIG_PATH pins the repo config.
+# Provider defaults: Muse Spark 1.3 Contributor via the OpenCode Go gateway
+# (OpenAI-compatible chat completions; key from OPENCODE_API_KEY, session header from
+# GENERATOR_SESSION_ID) — the same default the compose stacks ship. History: MiniMax
+# suffered repeated malformed-JSON generation faults during live Stage-0 arms
+# (2026-09-27: three ArchitectureDesignResponse faults inside one 6-scenario window).
+# Structured output runs through llama-index function calling, so the prompts ask for
+# the response-schema function call by name — plain-text-JSON replies cost self-healing
+# retries (~20-30 s each). Any GENERATOR_* value already in the environment wins.
+# CONFIG_PATH pins the repo config.
 #
 # Reasoning servers: the config default points at the Docker-embedded entry points, which do not
 # exist on a workstation, so the recipe points REASONING_*_CMD at the globally installed npm
@@ -370,10 +427,11 @@ benchmark-live: ## Benchmark: in-process live run with full stage attribution
 			export REASONING_CODE_REASONING_CMD="[\"node\", \"$$root/@mettamatt/code-reasoning/dist/index.js\"]"; \
 		fi; \
 		export CONFIG_PATH="$(CURDIR)/config/config.json"; \
-		export GENERATOR_PROVIDER="$${GENERATOR_PROVIDER:-minimax}"; \
-		export GENERATOR_MODEL="$${GENERATOR_MODEL:-MiniMax-M2.7}"; \
-		export GENERATOR_BASE_URL="$${GENERATOR_BASE_URL:-https://api.minimax.io/v1}"; \
-		export GENERATOR_API_KEY="$${GENERATOR_API_KEY:-$${MINIMAXAI_API_KEY:-}}"; \
+		export GENERATOR_PROVIDER="$${GENERATOR_PROVIDER:-openai}"; \
+		export GENERATOR_MODEL="$${GENERATOR_MODEL:-openai/muse-spark-1.3-contributor}"; \
+		export GENERATOR_BASE_URL="$${GENERATOR_BASE_URL:-https://opencode.ai/zen/go/v1}"; \
+		export GENERATOR_API_KEY="$${GENERATOR_API_KEY:-$${OPENCODE_API_KEY:-}}"; \
+		export GENERATOR_SESSION_ID="$${GENERATOR_SESSION_ID:-architecture-pattern-mcp}"; \
 		export EMBEDDER_BASE_URL="$(BENCH_EMBED_URL)"; \
 		export EMBEDDER_API_KEY="$${EMBEDDER_API_KEY:-tei-noauth}"; \
 		export RERANKER_BASE_URL="$(BENCH_RERANK_URL)"; \

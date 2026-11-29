@@ -75,6 +75,7 @@ _ENV_EXTRA_KEYS: tuple[str, ...] = (
     "PATTERN_DIRECTORY",
     "CONFIG_PATH",
     "MINIMAXAI_API_KEY",
+    "OPENCODE_API_KEY",
     "OPENAI_API_KEY",
     "ANTHROPIC_API_KEY",
     # Snapshot/cache paths change what an arm actually measures — record them
