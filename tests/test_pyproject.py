@@ -22,6 +22,7 @@
 # Validates: FR-1, FR-2, FR-3, AC-1, AC-2, AC-3
 # Test file for pyproject.toml configuration validation
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -502,3 +503,38 @@ class TestDependencyDeclarations:
         minor = int(version_match.group(2))
         patch = int(version_match.group(3))
         assert (major, minor, patch) >= (1, 14, 3), f"faiss-cpu version {faiss_dep} is less than 1.14.3"
+
+
+class TestServerJsonLockstep:
+    """Lockstep between pyproject.toml (version source) and the registry listing.
+
+    Regression guard for the 1.2.0 publish failure: the version bump updated
+    server.json `version` but left packages[0].identifier on the old tag with
+    a capitalized org, so registry validation rejected the publish with
+    "OCI image ... does not exist in the registry".
+    """
+
+    def _load_version_and_listing(self) -> tuple[str, dict[str, Any]]:
+        repo = Path(__file__).parent.parent
+        pyproject = load_toml_config(str(repo / "pyproject.toml"))
+        listing: dict[str, Any] = json.loads((repo / "server.json").read_text(encoding="utf-8"))
+        version = pyproject["project"]["version"]
+        assert isinstance(version, str)
+        return version, listing
+
+    def test_server_json_version_matches_pyproject(self) -> None:
+        version, listing = self._load_version_and_listing()
+        assert listing["version"] == version
+
+    def test_oci_identifier_matches_version(self) -> None:
+        version, listing = self._load_version_and_listing()
+        packages = listing["packages"]
+        assert len(packages) == 1
+        assert packages[0]["registryType"] == "oci"
+        assert packages[0]["identifier"] == f"docker.io/olkowa/architecture-pattern-mcp:{version}"
+
+    def test_dockerfile_carries_registry_ownership_marker(self) -> None:
+        _, listing = self._load_version_and_listing()
+        dockerfile = (Path(__file__).parent.parent / "Dockerfile").read_text(encoding="utf-8")
+        expected = f'io.modelcontextprotocol.server.name="{listing["name"]}"'
+        assert expected in dockerfile
