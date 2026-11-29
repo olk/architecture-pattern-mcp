@@ -27,7 +27,6 @@ submit_architecture_design_job background job.
 """
 
 import json
-import logging
 from typing import Annotated, Any
 
 from pydantic import Field
@@ -39,7 +38,6 @@ from mcp.types import ToolAnnotations
 
 from src.tools.jobs import JobStatus, JobsStore
 
-logger = logging.getLogger(__name__)
 
 _STATUS_MESSAGES = {
     JobStatus.PENDING: "Job is queued, not yet started.",

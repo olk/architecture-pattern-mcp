@@ -261,7 +261,6 @@ class MockPatternLoader:
         self._patterns_cache = []
         self._loaded = False
         self.filter_by_domain_calls = []
-        self.select_top_patterns_calls = []
 
     @property
     def is_loaded(self) -> bool:
@@ -278,11 +277,6 @@ class MockPatternLoader:
         normalized_domain = domain.lower().replace(" ", "-")
         return [p for p in self._patterns_cache
                 if normalized_domain in p.get("suitable_domains", [])]
-
-    def select_top_patterns(self, domain: str, top_k: int = 5) -> list[dict]:
-        self.select_top_patterns_calls.append((domain, top_k))
-        filtered = self.filter_by_domain(domain)
-        return filtered[:top_k]
 
     def get_by_name(self, name: str) -> dict | None:
         for p in self._patterns_cache:
@@ -2121,26 +2115,11 @@ class TestPromptExamples:
     def test_examples_import_cleanly(self):
         """Module imports without error."""
         from src.prompts.examples import (
-            ANALYSIS_RESULT_EXAMPLE,
             ARCHITECTURE_DESIGN_EXAMPLE,
             ARCHITECTURE_EVALUATION_EXAMPLE,
         )
-        assert ANALYSIS_RESULT_EXAMPLE
         assert ARCHITECTURE_DESIGN_EXAMPLE
         assert ARCHITECTURE_EVALUATION_EXAMPLE
-
-    def test_analysis_example_validates_against_schema(self):
-        """Analysis example is a valid AnalysisResult."""
-        from src.prompts.examples import ANALYSIS_RESULT_EXAMPLE
-        import json
-
-        raw = ANALYSIS_RESULT_EXAMPLE.split("```json")[1].split("```")[0].strip()
-        data = json.loads(raw)
-        from src.schemas.analysis import AnalysisResult
-        result = AnalysisResult.model_validate(data)
-        assert result.strengths
-        assert result.weaknesses
-        assert result.recommended_style
 
     def test_design_example_validates_against_schema(self):
         """Design example is a valid ArchitectureDesignResponse."""
@@ -2213,11 +2192,6 @@ class TestPromptExamples:
         assert "api_contracts" in ARCHITECTURE_DESIGN_EXAMPLE
         assert "shared_data_models" in ARCHITECTURE_DESIGN_EXAMPLE
         assert "event_contracts" in ARCHITECTURE_DESIGN_EXAMPLE
-
-    def test_analysis_example_contains_selected_patterns(self):
-        """Analysis example includes selected_patterns."""
-        from src.prompts.examples import ANALYSIS_RESULT_EXAMPLE
-        assert "selected_patterns" in ANALYSIS_RESULT_EXAMPLE
 
 
 class TestStructuredOutputContract:

@@ -392,7 +392,7 @@ gardens against pinned verifier versions).
 | Stage | Checks | Cost | Scope |
 |---|---|---|---|
 | pre-commit (local) | ruff check/format, mypy `--strict` hook | seconds | changed files |
-| pre-push (local) | vulture, deptry, `pytest tests/unit/`, `verify-fizz` (path-filtered) | ~1–5 min | whole project |
+| pre-push (local) | vulture, deptry, `make test-unit`, `verify-fizz` (path-filtered) | ~1–5 min | whole project |
 | CI (every push/PR) | everything above, unconditional + Hypothesis oracles/trace-replay, boundary fuzzing (L1b), ledger check, async linters (from Phase 1), cross-consistency (advisory) | minutes | server-side, authoritative |
 | nightly | both gardens (TCB canary), FizzBee seeded simulation, mutmut (optional), pip-audit (when adopted), performance smoke | ~30 min | scheduled |
 | manual | `test-mutations`, garden authoring, spec-inference experiments, L9 output-contract corpus (on prompt/model changes) | on demand | per task |
@@ -575,7 +575,7 @@ Docs: <https://docs.pytest.org/en/stable/how-to/fixtures.html> · <https://pytes
 |---|---|
 | Fixture DI with scopes/autouse/yield-teardown; three parametrization levels; enormous plugin ecosystem; pytest-asyncio is the de-facto async runner; `asyncio_mode = "auto"` keeps annotations minimal | Loop-scope mismatch is the classic flakiness source (session fixture on function loop → "Event loop is closed", <https://qaskills.sh/blog/pytest-asyncio-event-loop-is-closed-fix>); async tests *silently pass* if the plugin/marker is missing; deprecated `event_loop` recipes still circulate |
 
-**Usage in this repo:** `make test-unit` (`pytest tests/unit/ -v`);
+**Usage in this repo:** `make test-unit` (`pytest tests/unit/ tests/test_config.py tests/test_pyproject.py tests/schemas/ -v`);
 `asyncio_mode = "auto"` in pyproject; per-test tmp SQLite +
 `JobsStore.reset_for_test()` (conftest) so jobs never bleed between tests;
 perf/llm markers opt-in via `RUN_PERF`/`ARCH_BENCH_LLM`.

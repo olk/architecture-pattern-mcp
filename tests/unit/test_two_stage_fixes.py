@@ -835,31 +835,6 @@ class TestT8RankFusionSelection:
             nodes.append(node)
         return nodes
 
-    def _reranker_mock(self, fused_nodes, ce_scores_by_slug):
-        """Build a mock reranker that mutates the SAME node objects
-        in fused_nodes (setting node.score = CE logit) and returns them
-        sorted by CE score descending.
-
-        ce_scores_by_slug: dict mapping slug -> CE logit.
-        The order of the returned list is CE-descending.
-        """
-        class _MockReranker:
-            def __init__(self, nodes, scores):
-                self.top_n = len(nodes)
-                self._nodes = nodes
-                self._scores = scores
-
-            def postprocess_nodes(self, nodes, query_bundle):
-                # Mutate each node's score to CE logit (in-place on the passed list)
-                slug_to_ce = self._scores
-                for n in nodes:
-                    n.score = slug_to_ce.get(n.node.metadata["slug"], 0.0)
-                # Sort descending by CE score (in-place on the passed list)
-                nodes.sort(key=lambda n: n.score, reverse=True)
-                return nodes
-
-        return _MockReranker(fused_nodes, ce_scores_by_slug)
-
     def test_blend_consensus_holds_against_ce_outlier(self):
         """Under the locked rank_fusion blend, a CE outlier alone cannot
         overturn consensus.  Stage-1 ranking favors slug-a (best fused

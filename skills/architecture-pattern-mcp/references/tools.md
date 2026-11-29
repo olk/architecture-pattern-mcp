@@ -33,7 +33,7 @@ next: Check server health or increase the MCP timeout; the request outcome is un
 | Code | Meaning | Tools |
 |------|---------|-------|
 | `ERR_001` | requirements / domain / style failed printable-text validation inside the tool body | analyze, design, generate, evaluate, submit |
-| — | no patterns found for the domain → non-error fallback output (`recommended_style: layered-monolith`, `is_fallback` + `style_fallback: true`, empty `selected_patterns`); the `ERR_002` label exists only in source docstrings and is never raised | analyze |
+| — | no patterns found for the domain → non-error fallback output (`recommended_style: layered-monolith`, `is_fallback` + `style_fallback: true`, empty `selected_patterns`); there is no `ERR_002` code (the label and its dead handler were removed) | analyze |
 | `ERR_003` | generation failed | generate |
 | `ERR_004` | supplied design does not meet minimum requirements | evaluate |
 | `ERR_009` | LLM provider error (credentials, quota, upstream failure) | analyze, generate, design, evaluate |

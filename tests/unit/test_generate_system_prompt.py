@@ -35,7 +35,6 @@ import pytest
 
 from src.pipeline import (
     _CATEGORY_ENUM_LIST,
-    _STYLE_ENUM_LIST,
     _generate_system_prompt_cached,
 )
 from src.prompts import ARCHITECTURE_DESIGN_EXAMPLE, get_style_guidance
@@ -46,10 +45,7 @@ TOTAL_TOKEN_LIMIT = 2500
 
 
 class TestEnumDerivation:
-    """Prompt enum lists must be derived from, and match, the schema enums."""
-
-    def test_style_enum_list_is_derived_from_schema_enum(self):
-        assert ", ".join(s.value for s in ArchitectureStyle) == _STYLE_ENUM_LIST
+    """Prompt enum list must be derived from, and match, the schema enum."""
 
     def test_category_enum_list_is_derived_from_schema_enum(self):
         assert ", ".join(c.value for c in PatternCategory) == _CATEGORY_ENUM_LIST

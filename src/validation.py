@@ -100,19 +100,14 @@ async def validate_with_retries(  # noqa: UP047
         ValidationError: If all attempts (including repairs) fail validation.
         LLMError: If all attempts fail with provider errors after retries exhausted.
     """
-    original_error: Exception | None = None
-
     try:
         return await initial_caller()
     except ValidationError as exc:
-        original_error = exc
+        original_error: ValidationError | LLMError = exc
     except LLMError as exc:
         original_error = exc
 
     for attempt in range(max_retries):
-        if original_error is None:
-            raise RuntimeError("validate_with_retries: original_error is None")
-
         if isinstance(original_error, ValidationError):
             errors_str = format_validation_errors(original_error)
             repair_user_prompt = (
@@ -123,7 +118,7 @@ async def validate_with_retries(  # noqa: UP047
                 "function: its parameters ARE the response schema. Populate every field "
                 "and double-check the values named above — do not print the JSON as text."
             )
-        elif isinstance(original_error, LLMError):
+        else:
             errors_str = f"LLM provider error: {original_error.provider_message}"
             repair_user_prompt = (
                 f"{user_prompt}\n\n"
@@ -131,8 +126,6 @@ async def validate_with_retries(  # noqa: UP047
                 f"Deliver a new response by calling the {response_schema.__name__} function: "
                 "its parameters ARE the response schema. Populate every field."
             )
-        else:
-            raise original_error from None
 
         logger.debug(
             "Self-healing repair attempt %d",
@@ -147,8 +140,4 @@ async def validate_with_retries(  # noqa: UP047
         except Exception as exc:
             logger.warning("Self-healing repair call failed: %s", exc)
 
-    if original_error is not None:
-        raise original_error from None
-    raise RuntimeError(
-        f"validate_with_retries: all {max_retries + 1} attempts failed without known error"
-    )
+    raise original_error from None

@@ -262,7 +262,7 @@ class TestPyprojectTomlFromWorktree:
 
     def test_worktree_version(self) -> None:
         """
-        AC-2: Verify the version in pyproject.toml is 0.1.0
+        AC-2: Verify the version in pyproject.toml matches the current release
 
         # Validates: FR-2, AC-2
         """
@@ -271,7 +271,7 @@ class TestPyprojectTomlFromWorktree:
             pytest.skip("pyproject.toml does not exist")
 
         config = load_toml_config(str(pyproject_path))
-        assert config["project"]["version"] == "1.1.2"
+        assert config["project"]["version"] == "1.2.0"
 
     def test_worktree_python_requires(self) -> None:
         """

@@ -113,8 +113,8 @@ check-all: ## Run every check-* gate (CI entry point)
 	@echo "==> [4/4] check-depcheck";      $(MAKE) --no-print-directory check-depcheck
 
 ##@ Tests
-test-unit: install ## Run unit tests with uv (tests/unit/)
-	$(UV) run pytest tests/unit/ -v
+test-unit: install ## Run unit tests with uv (tests/unit/, top-level config + schema suites)
+	$(UV) run pytest tests/unit/ tests/test_config.py tests/test_pyproject.py tests/schemas/ -v
 
 test-oracles: install ## Run executable oracles (tests/verification/): L1 canary, L2 PBT oracles, trace replay
 	$(UV) run pytest tests/verification/ -v

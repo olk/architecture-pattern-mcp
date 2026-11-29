@@ -107,7 +107,6 @@ def register_prompts(server: FastMCP, pattern_loader: PatternLoader) -> int:
                 filter_note = (
                     f"\nNo patterns matched '{domain or category}' — showing all instead."
                 )
-                names_str = ", ".join(sorted(names))
 
         body = (
             f"The loaded pattern catalog contains {len(names)} pattern(s): "

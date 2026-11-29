@@ -28,7 +28,6 @@ CF-2: analyze_architecture function with requirements and domain parameters
 DF-2: Analyze with PatternLoader filtering flow
 
 Error Handling:
-- E-2: ERR_002 - No patterns found for domain (HTTP 404, severity: info)
 - E-9: ERR_009 - LLM provider returned error (HTTP 502, severity: error)
 
 Implementation Notes:
@@ -58,7 +57,6 @@ from mcp.types import ToolAnnotations
 from src.agent import ERROR_LLM_PROVIDER, SoftwareArchitectAgent
 from src.config import TasksConfig
 from src.errors import ERROR_REQUIREMENTS_VALIDATION
-from src.patterns.retriever import DEFAULT_FALLBACK_PATTERN_NAME
 from src.pipeline import AnalysisResult, ArchitecturePipeline
 from src.schemas.analysis import RequirementWeights
 
@@ -128,7 +126,6 @@ class AnalyzeArchitectureTool:
         _pipeline: ArchitecturePipeline instance for orchestrating analysis
 
     Error Handling:
-        E-2 (ERR_002): No patterns found for domain - logged with domain context
         E-9 (ERR_009): LLM provider returned error - logged with provider context
 
     # DP-4: Factory Pattern - Tool creation with consistent initialization
@@ -206,7 +203,7 @@ class AnalyzeArchitectureTool:
         1. Validates inputs
         2. Delegates to ArchitecturePipeline.analyze()
         3. Maps AnalysisResult to output dict
-        4. Handles E-2 and E-9 errors appropriately
+        4. Handles E-9 errors appropriately
 
         Args:
             requirements: Architecture requirements description
@@ -217,7 +214,6 @@ class AnalyzeArchitectureTool:
             dict with analysis results
 
         Error Responses:
-            E-2: No patterns found for domain (returns empty result)
             E-9: LLM provider returned error (raised as ToolError)
         """
         if ctx is not None:
@@ -258,22 +254,6 @@ class AnalyzeArchitectureTool:
                 if ctx is not None:
                     await ctx.error(f"LLM provider error during analysis: {error_msg}")
                 raise ToolError(f"{ERROR_LLM_PROVIDER}: LLM provider returned error: {error_msg}") from e
-
-            if self._is_no_patterns_error(e):
-                if ctx is not None:
-                    await ctx.info(f"No patterns found for domain: {domain}")
-                return AnalyzeArchitectureOutput(
-                    strengths=[],
-                    weaknesses=["No patterns found for specified domain"],
-                    recommendations=[f"Consider alternative domain or expand pattern database for: {domain}"],
-                    recommended_style=DEFAULT_FALLBACK_PATTERN_NAME,
-                    selected_patterns=[],
-                    quality_metrics=None,
-                    matched_domains=[],
-                    is_fallback=True,
-                    requirement_weights=None,
-                    style_fallback=True,
-                ).model_dump()
 
             if ctx is not None:
                 await ctx.error(f"Unexpected error during analysis: {error_msg}")
@@ -343,24 +323,6 @@ class AnalyzeArchitectureTool:
         from src.agent import LLMError
 
         return isinstance(error, LLMError)
-
-    def _is_no_patterns_error(self, error: Exception) -> bool:
-        """
-        Check if error indicates no patterns found for domain.
-
-        E-2: ERR_002 - No patterns found for domain
-
-        This checks for common error messages indicating no patterns found.
-
-        Args:
-            error: Exception to check
-
-        Returns:
-            True if error indicates no patterns found
-        """
-        error_msg = str(error).lower()
-        no_patterns_indicators = ["no patterns", "no pattern", "pattern not found", "empty result", "no matching"]
-        return any(indicator in error_msg for indicator in no_patterns_indicators)
 
 
 # MCP Tool definition function

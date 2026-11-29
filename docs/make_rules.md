@@ -100,7 +100,7 @@ Two sub-families: `test-*` executes the test suite (pytest or mutmut);
 `verify-*` runs formal-model tools and external audits.
 
 ### `test-unit`
-`uv run pytest tests/unit/ -v` — the 900+ unit tests in `tests/unit/`. This
+`uv run pytest tests/unit/ tests/test_config.py tests/test_pyproject.py tests/schemas/ -v` — the 900+ unit tests in `tests/unit/` plus the config suites at the `tests/` top level and the schema suites in `tests/schemas/`. This
 is the behavioural oracle that defines "no runtime behaviour change" for
 every refactor (layer L1 in docs/verification.md).
 
@@ -289,7 +289,7 @@ regenerated wholesale by `test-mutations` and gitignored.)
 |---|---|---|
 | `check-lint` (as `uv run ruff check .`), `check-static-typing` (as `uv run mypy --strict`) | `ci.yml` #Lint & Type Check | every push/PR |
 | `check-deadcode`, `check-depcheck` | `ci.yml` #Dead Code & Dependency Hygiene | every push/PR |
-| `test-unit` (as `uv run pytest tests/unit/`) | `ci.yml` #Unit Tests | every push/PR |
+| `test-unit` (as `make test-unit`) | `ci.yml` #Unit Tests | every push/PR |
 | `test-unit` | `verification.yml` #unit-suite | nightly + manual dispatch |
 | oracle suite (as `make test-oracles`), `verify-ledger`, `verify-cross-consistency` | `verification.yml` #bug-gardens | nightly + manual dispatch |
 | `test-mutations` | `verification.yml` #mutmut-sweep | nightly (advisory, 180-min cap) |

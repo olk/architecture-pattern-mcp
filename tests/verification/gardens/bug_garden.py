@@ -389,10 +389,6 @@ def _m14_dedupe_decrement_index(items: list[dict[str, str]], key: str) -> list[d
     raise NonTermination("M-11 never terminates")
 
 
-def _m15_dedupe_drop_last(items: list[dict[str, str]], key: str) -> list[dict[str, str]]:
-    return ref_dedupe_by_key(items[:-1], key)
-
-
 def _m16_dedupe_none_key(items: list[dict[str, str]], key: str | None) -> list[dict[str, str]]:
     seen: set[str] = set()
     out: list[dict[str, str]] = []

@@ -30,7 +30,7 @@ If you modify a Pydantic schema, you MUST update the corresponding example here.
 
 from pydantic import BaseModel
 
-from src.schemas.analysis import AnalysisResult, RequirementWeights
+from src.schemas.analysis import RequirementWeights
 from src.schemas.architecture import (
     ArchitectureDesignResponse,
     ArchitectureOverviewWire,
@@ -38,9 +38,7 @@ from src.schemas.architecture import (
 from src.schemas.components import Component, Relationship
 from src.schemas.contracts import ApiContract, ApiEndpoint, DataModel, ModelField
 from src.schemas.evaluation import ArchitectureEvaluation, EvaluationSummary, MetricResult
-from src.schemas.enums import ArchitectureDomain, ArchitectureStyle, PatternCategory
-from src.schemas.patterns import ScoredPattern
-from src.schemas.quality import QualityMetrics
+from src.schemas.enums import ArchitectureStyle, PatternCategory
 
 
 def _fmt(label: str, obj: BaseModel) -> str:
@@ -317,144 +315,6 @@ ARCHITECTURE_EVALUATION_EXAMPLE = _fmt(
                 "Ship Kafka consumer lag metrics to Prometheus",
             ],
         },
-    ),
-)
-
-
-# ─── AnalysisResult ─────────────────────────────────────────────────────
-# Analysis for e-commerce domain with event-driven microservices requirements
-
-ANALYSIS_RESULT_EXAMPLE = _fmt(
-    "Example analysis response",
-    AnalysisResult(
-        strengths=[
-            "Strong fit with event-driven microservices pattern — async communication decouples services naturally",
-            "Clear component boundaries align with e-commerce bounded contexts (orders, users, payments)",
-            "Schema-first API contracts enforce agreement between frontend and backend teams",
-        ],
-        weaknesses=[
-            "Higher operational complexity — Kafka, PostgreSQL, and multiple services require dedicated SRE coverage",
-            "Distributed tracing and observability stack not yet configured",
-            "Team has limited Kafka expertise — estimated 2-week ramp-up time",
-        ],
-        recommendations=[
-            "Use Confluent Cloud or MSK for managed Kafka to reduce operational overhead",
-            "Add OpenTelemetry auto-instrumentation in all services from day one",
-            "Implement circuit breakers and retry policies before first production deployment",
-            "Establish event schema registry for contract governance",
-        ],
-        quality_metrics=QualityMetrics(
-            maintainability=8.0,
-            scalability=9.0,
-            reliability=7.5,
-            security=7.0,
-            performance=8.5,
-        ),
-        recommended_style="event-driven",
-        selected_patterns=[
-            ScoredPattern(
-                analysis_score=86.5,
-                fusion_score=0.0333,
-                name="event-driven",
-                context="Systems requiring asynchronous communication and loose coupling between services",
-                category=PatternCategory.MESSAGING,
-                benefits=[
-                    "Loose coupling via message topics",
-                    "Independent service scaling",
-                    "Fault isolation through async boundaries",
-                ],
-                tradeoffs=[
-                    "Eventual consistency complexity",
-                    "Debugging distributed async flows",
-                    "Message ordering guarantees are weaker than RPC",
-                ],
-                quality_attributes={
-                    "maintainability": 7.0,
-                    "scalability": 9.0,
-                    "reliability": 7.0,
-                    "security": 6.0,
-                    "performance": 9.0,
-                },
-                suitable_domains=[
-                    ArchitectureDomain.E_COMMERCE,
-                    ArchitectureDomain.FINTECH,
-                    ArchitectureDomain.REAL_TIME_ANALYTICS,
-                    ArchitectureDomain.ORDER_MANAGEMENT,
-                ],
-                unsuitable_domains=[
-                    ArchitectureDomain.STRONG_CONSISTENCY_REQUIREMENTS,
-                    ArchitectureDomain.LOW_LATENCY_REQUIREMENTS,
-                ],
-                best_practices=[
-                    "Use schema registry for event contracts",
-                    "Implement idempotent consumers",
-                    "Add retry queues with dead-letter topics",
-                ],
-                component_types=[
-                    "Message Broker: Kafka for async event delivery",
-                    "Event Handler: Service that consumes and processes events",
-                    "Event Producer: Service that emits domain events",
-                ],
-                design_principles=[
-                    "Event-first thinking",
-                    "Idempotent operations",
-                    "Consumer-driven contract testing",
-                ],
-                anti_patterns=[
-                    "Chatty APIs over events",
-                    "Event polling instead of push",
-                    "Monolithic event schemas",
-                ],
-            ),
-            ScoredPattern(
-                analysis_score=78.0,
-                fusion_score=0.0250,
-                name="api-gateway",
-                context="Multiple backend services requiring unified entry point",
-                category=PatternCategory.API_GATEWAY,
-                benefits=[
-                    "Single entry point for all clients",
-                    "Centralised authentication and rate limiting",
-                ],
-                tradeoffs=[
-                    "Additional hop latency",
-                    "Gateway becomes single point of failure if not HA",
-                ],
-                quality_attributes={
-                    "maintainability": 8.0,
-                    "scalability": 8.0,
-                    "reliability": 7.0,
-                    "security": 9.0,
-                    "performance": 7.0,
-                },
-                suitable_domains=[
-                    ArchitectureDomain.E_COMMERCE,
-                    ArchitectureDomain.MOBILE_APPLICATIONS,
-                    ArchitectureDomain.MULTI_TENANT_SAAS,
-                ],
-                unsuitable_domains=[
-                    ArchitectureDomain.SIMPLE_CRUD,
-                    ArchitectureDomain.IOT_SENSOR_DATA,
-                ],
-                best_practices=[
-                    "Keep gateway logic minimal — delegate to services",
-                    "Use managed gateway (Kong, AWS API Gateway)",
-                ],
-                component_types=[
-                    "Gateway Router: routes requests to backend services",
-                    "Auth Handler: validates JWT tokens",
-                    "Rate Limiter: enforces quota per client",
-                ],
-                design_principles=[
-                    "Gateway as thin proxy",
-                    "Authentication at edge",
-                ],
-                anti_patterns=[
-                    "Business logic in gateway",
-                    "Stateful session affinity without sticky sessions",
-                ],
-            ),
-        ],
     ),
 )
 

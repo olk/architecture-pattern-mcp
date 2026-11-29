@@ -439,7 +439,6 @@ class TestSafeTeiRerankCall:
                 _safe_tei_rerank_call(
                     base_url="http://localhost:8080",
                     timeout=30.0,
-                    auth_token=None,
                     query="e-commerce",
                     texts=[f"domain-{i}" for i in range(35)],
                 )
@@ -462,7 +461,6 @@ class TestSafeTeiRerankCall:
                 _safe_tei_rerank_call(
                     base_url="http://localhost:8080",
                     timeout=30.0,
-                    auth_token=None,
                     query="q",
                     texts=[f"d-{i}" for i in range(50)],
                 )
@@ -484,7 +482,6 @@ class TestSafeTeiRerankCall:
                 _safe_tei_rerank_call(
                     base_url="http://localhost:8080",
                     timeout=30.0,
-                    auth_token=None,
                     query="q",
                     texts=["a", "b"],
                 )
@@ -507,7 +504,6 @@ class TestSafeTeiRerankCall:
             result = _safe_tei_rerank_call(
                 base_url="http://localhost:8080",
                 timeout=30.0,
-                auth_token=None,
                 query="e-commerce",
                 texts=["slug-a", "slug-b"],
             )

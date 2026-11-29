@@ -90,7 +90,7 @@ from src.schemas.contracts import (
     DataModel,
     EventContract,
 )
-from src.schemas.enums import ArchitectureStyle, PatternCategory
+from src.schemas.enums import PatternCategory
 
 from src.schemas.analysis import (
     QUALITY_ATTRIBUTE_KEYS,
@@ -198,13 +198,12 @@ class AnalysisResult(BaseModel):
     requirement_weights: RequirementWeights | None = Field(default=None)
 
 
-# Enum-value lists derived from the schema enums so the system prompt can never
-# drift from the Pydantic validation model (a hand-maintained list previously
-# missed 5 of the 40 ArchitectureStyle values). The category list (10 values)
-# is inlined; the style list (128 values since the catalog expansion) is
-# referenced by rule instead — inlining it cost ~375 proxy tokens against the
-# GENERATE prompt budget (test_generate_system_prompt.py::TestPromptTokenBudget).
-_STYLE_ENUM_LIST: str = ", ".join(s.value for s in ArchitectureStyle)
+# Category enum values derived from the schema enum so the system prompt can
+# never drift from the Pydantic validation model (a hand-maintained list
+# previously missed 5 of the 40 ArchitectureStyle values). The style list
+# (128 values since the catalog expansion) is referenced by rule instead —
+# inlining it cost ~375 proxy tokens against the GENERATE prompt budget
+# (test_generate_system_prompt.py::TestPromptTokenBudget).
 _CATEGORY_ENUM_LIST: str = ", ".join(c.value for c in PatternCategory)
 
 

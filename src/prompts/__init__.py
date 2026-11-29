@@ -30,7 +30,6 @@ in examples.py will raise a ValidationError, catching drift immediately.
 """
 
 from src.prompts.examples import (
-    ANALYSIS_RESULT_EXAMPLE,
     ARCHITECTURE_DESIGN_EXAMPLE,
     ARCHITECTURE_EVALUATION_EXAMPLE,
     REQUIREMENT_WEIGHTS_EXAMPLE_CONFLICT,
@@ -41,7 +40,6 @@ from src.prompts.examples import (
 from src.prompts.style_guidance import get_style_guidance
 
 __all__ = [
-    "ANALYSIS_RESULT_EXAMPLE",
     "ARCHITECTURE_DESIGN_EXAMPLE",
     "ARCHITECTURE_EVALUATION_EXAMPLE",
     "REQUIREMENT_WEIGHTS_EXAMPLE_CONFLICT",

@@ -839,7 +839,7 @@ docker compose -f docker/docker-compose.yml logs pattern-tei
 | `make check-lint` | Run ruff linting |
 | `make check-static-typing` | Run mypy --strict type checking on src/ |
 | `make check-all` | Run every check-* quality gate (lint, types, dead code, deps) |
-| `make test-unit` | Run unit tests with uv (tests/unit/) |
+| `make test-unit` | Run unit tests with uv (tests/unit/ + config/schema suites) |
 | `make client-analyze` | Run the analyze-only MCP client demo (requires server running) |
 | `make client-design` | Run the synchronous design_architecture client demo (long-running; requires server running) |
 | `make docker-build` | Build the MCP server Docker image |

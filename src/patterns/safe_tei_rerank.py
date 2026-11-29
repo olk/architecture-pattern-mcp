@@ -32,7 +32,7 @@ Used by: HybridPatternRetriever when reranker_config is provided.
 
 from __future__ import annotations
 
-from typing import Any, Callable
+from typing import Any
 
 import httpx
 from llama_index.postprocessor.tei_rerank import TextEmbeddingInference
@@ -41,7 +41,6 @@ from llama_index.postprocessor.tei_rerank import TextEmbeddingInference
 def _safe_tei_rerank_call(
     base_url: str,
     timeout: float,
-    auth_token: str | Callable[[str], str] | None,
     query: str,
     texts: list[str],
 ) -> list[dict[str, Any]]:
@@ -52,11 +51,6 @@ def _safe_tei_rerank_call(
     error or a non-list response body.
     """
     headers: dict[str, str] = {"Content-Type": "application/json"}
-    if auth_token is not None:
-        if callable(auth_token):
-            headers["Authorization"] = auth_token(base_url)
-        else:
-            headers["Authorization"] = auth_token
 
     payload = {"query": query, "texts": texts}
     with httpx.Client() as client:
@@ -105,8 +99,6 @@ class SafeTEIReranker(TextEmbeddingInference):
         model_name: str = "cross-encoder/ms-marco-MiniLM-L-6-v2",
         timeout: float = 60.0,
         top_n: int = 5,
-        *,
-        auth_token: str | Callable[[str], str] | None = None,
     ) -> None:
         super().__init__(
             base_url=base_url,
@@ -114,7 +106,6 @@ class SafeTEIReranker(TextEmbeddingInference):
             timeout=timeout,
             top_n=top_n,
         )
-        self.auth_token = auth_token
 
     # Upstream stub declares `-> list[float]`, but the TEI /rerank endpoint
     # returns [{index, score, ...}] dicts (see _safe_tei_rerank_call and the
@@ -131,7 +122,6 @@ class SafeTEIReranker(TextEmbeddingInference):
         return _safe_tei_rerank_call(
             base_url=self.base_url,
             timeout=self.timeout,
-            auth_token=self.auth_token,
             query=query,
             texts=texts,
         )

@@ -77,7 +77,6 @@ class TestTEI1NoResultOnError:
                 _safe_tei_rerank_call(
                     base_url="http://tei:80",
                     timeout=1.0,
-                    auth_token=None,
                     query="q",
                     texts=["t1", "t2"],
                 )
@@ -90,7 +89,6 @@ class TestTEI1NoResultOnError:
                 _safe_tei_rerank_call(
                     base_url="http://tei:80",
                     timeout=1.0,
-                    auth_token=None,
                     query="q",
                     texts=["t1"],
                 )
@@ -108,7 +106,6 @@ class TestTEI1HappyPathUnchanged:
             result = _safe_tei_rerank_call(
                 base_url="http://tei:80",
                 timeout=1.0,
-                auth_token=None,
                 query="q",
                 texts=["t1"],
             )
@@ -124,7 +121,6 @@ class TestRET1ErrorPropagates:
                 _safe_tei_rerank_call(
                     base_url="http://tei:80",
                     timeout=1.0,
-                    auth_token=None,
                     query="q",
                     texts=["a", "b", "c"],
                 )
@@ -142,7 +138,6 @@ class TestRET1ErrorPropagates:
                 _safe_tei_rerank_call(
                     base_url="http://tei:80",
                     timeout=1.0,
-                    auth_token=None,
                     query="q",
                     texts=["t"],
                 )

@@ -949,74 +949,62 @@
       "total": 335
     },
     "src/patterns/safe_tei_rerank.py::__init__": {
-      "classified": 14,
-      "kill_ratio": 0.2857,
+      "classified": 13,
+      "kill_ratio": 0.3077,
       "killed": 4,
       "other": 0,
-      "survived": 10,
+      "survived": 9,
       "survivor_keys": [
         "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1__init____mutmut_1",
         "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1__init____mutmut_10",
         "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1__init____mutmut_11",
         "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1__init____mutmut_12",
         "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1__init____mutmut_13",
-        "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1__init____mutmut_14",
         "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1__init____mutmut_2",
         "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1__init____mutmut_3",
         "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1__init____mutmut_4",
         "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1__init____mutmut_5"
       ],
-      "total": 14
+      "total": 13
     },
     "src/patterns/safe_tei_rerank.py::_call_api": {
-      "classified": 10,
-      "kill_ratio": 0.7,
-      "killed": 7,
+      "classified": 8,
+      "kill_ratio": 0.75,
+      "killed": 6,
       "other": 0,
-      "survived": 3,
+      "survived": 2,
       "survivor_keys": [
         "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1_call_api__mutmut_2",
-        "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1_call_api__mutmut_3",
-        "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1_call_api__mutmut_4"
+        "src.patterns.safe_tei_rerank.x\u01c1SafeTEIReranker\u01c1_call_api__mutmut_3"
       ],
-      "total": 10
+      "total": 8
     },
     "src/patterns/safe_tei_rerank.py::_safe_tei_rerank_call": {
-      "classified": 41,
-      "kill_ratio": 0.3415,
-      "killed": 14,
+      "classified": 30,
+      "kill_ratio": 0.4333,
+      "killed": 13,
       "other": 0,
-      "survived": 27,
+      "survived": 17,
       "survivor_keys": [
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_1",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_10",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_11",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_12",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_13",
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_14",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_15",
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_16",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_17",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_19",
+        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_18",
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_2",
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_20",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_25",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_27",
+        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_21",
+        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_22",
+        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_24",
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_29",
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_3",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_31",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_32",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_33",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_35",
+        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_30",
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_4",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_40",
-        "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_41",
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_5",
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_6",
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_8",
         "src.patterns.safe_tei_rerank.x__safe_tei_rerank_call__mutmut_9"
       ],
-      "total": 41
+      "total": 30
     },
     "src/reasoning/client.py::__init__": {
       "classified": 5,
@@ -2366,11 +2354,11 @@
       "total": 21
     },
     "src/validation.py::validate_with_retries": {
-      "classified": 65,
-      "kill_ratio": 0.3231,
-      "killed": 21,
+      "classified": 55,
+      "kill_ratio": 0.3455,
+      "killed": 19,
       "other": 0,
-      "survived": 44,
+      "survived": 36,
       "survivor_keys": [
         "src.validation.x_validate_with_retries__mutmut_1",
         "src.validation.x_validate_with_retries__mutmut_10",
@@ -2380,10 +2368,13 @@
         "src.validation.x_validate_with_retries__mutmut_17",
         "src.validation.x_validate_with_retries__mutmut_18",
         "src.validation.x_validate_with_retries__mutmut_2",
-        "src.validation.x_validate_with_retries__mutmut_22",
-        "src.validation.x_validate_with_retries__mutmut_23",
+        "src.validation.x_validate_with_retries__mutmut_21",
         "src.validation.x_validate_with_retries__mutmut_24",
+        "src.validation.x_validate_with_retries__mutmut_25",
+        "src.validation.x_validate_with_retries__mutmut_26",
         "src.validation.x_validate_with_retries__mutmut_27",
+        "src.validation.x_validate_with_retries__mutmut_28",
+        "src.validation.x_validate_with_retries__mutmut_29",
         "src.validation.x_validate_with_retries__mutmut_3",
         "src.validation.x_validate_with_retries__mutmut_30",
         "src.validation.x_validate_with_retries__mutmut_31",
@@ -2393,31 +2384,20 @@
         "src.validation.x_validate_with_retries__mutmut_35",
         "src.validation.x_validate_with_retries__mutmut_36",
         "src.validation.x_validate_with_retries__mutmut_37",
-        "src.validation.x_validate_with_retries__mutmut_38",
-        "src.validation.x_validate_with_retries__mutmut_39",
-        "src.validation.x_validate_with_retries__mutmut_4",
-        "src.validation.x_validate_with_retries__mutmut_40",
-        "src.validation.x_validate_with_retries__mutmut_41",
-        "src.validation.x_validate_with_retries__mutmut_42",
         "src.validation.x_validate_with_retries__mutmut_43",
+        "src.validation.x_validate_with_retries__mutmut_44",
+        "src.validation.x_validate_with_retries__mutmut_45",
+        "src.validation.x_validate_with_retries__mutmut_46",
+        "src.validation.x_validate_with_retries__mutmut_47",
         "src.validation.x_validate_with_retries__mutmut_49",
         "src.validation.x_validate_with_retries__mutmut_50",
         "src.validation.x_validate_with_retries__mutmut_51",
         "src.validation.x_validate_with_retries__mutmut_52",
         "src.validation.x_validate_with_retries__mutmut_53",
-        "src.validation.x_validate_with_retries__mutmut_55",
-        "src.validation.x_validate_with_retries__mutmut_56",
-        "src.validation.x_validate_with_retries__mutmut_57",
-        "src.validation.x_validate_with_retries__mutmut_58",
-        "src.validation.x_validate_with_retries__mutmut_59",
-        "src.validation.x_validate_with_retries__mutmut_60",
-        "src.validation.x_validate_with_retries__mutmut_61",
-        "src.validation.x_validate_with_retries__mutmut_63",
-        "src.validation.x_validate_with_retries__mutmut_64",
-        "src.validation.x_validate_with_retries__mutmut_65",
-        "src.validation.x_validate_with_retries__mutmut_9"
+        "src.validation.x_validate_with_retries__mutmut_54",
+        "src.validation.x_validate_with_retries__mutmut_55"
       ],
-      "total": 65
+      "total": 55
     }
   },
   "garden_attestation": {
@@ -2467,8 +2447,8 @@
         "src/validation.py::validate_with_retries"
       ],
       "detail": "",
-      "killed": 28,
-      "mutants": 74,
+      "killed": 26,
+      "mutants": 64,
       "ok": true
     },
     "unbounded-loop": {
@@ -2546,11 +2526,11 @@
       "total": 553
     },
     "src/patterns/safe_tei_rerank.py": {
-      "classified": 65,
-      "kill_ratio": 0.3846,
-      "killed": 25,
-      "survived": 40,
-      "total": 65
+      "classified": 51,
+      "kill_ratio": 0.451,
+      "killed": 23,
+      "survived": 28,
+      "total": 51
     },
     "src/reasoning/client.py": {
       "classified": 501,
@@ -2609,11 +2589,11 @@
       "total": 77
     },
     "src/validation.py": {
-      "classified": 86,
-      "kill_ratio": 0.4186,
-      "killed": 36,
-      "survived": 50,
-      "total": 86
+      "classified": 76,
+      "kill_ratio": 0.4474,
+      "killed": 34,
+      "survived": 42,
+      "total": 76
     }
   },
   "run": {
@@ -2623,15 +2603,15 @@
       "timeout": "938eb71709f6",
       "type_check": "2e38e77b22c3"
     },
-    "git_commit": "80d5140c57028e1a55ceffc39d8786039080afb3",
+    "git_commit": "e69096c085108f8fbe3a90f0d1ff9ef1822e9dc8",
     "scratch_dir": "/home/graemer/Projekte/Python/architecture-pattern-mcp/mutants",
-    "stats_time": 27.175654533
+    "stats_time": 27.9259265
   },
   "schema": 1,
   "totals": {
-    "classified": 3235,
-    "killed": 2005,
-    "survived": 1230,
-    "total": 3316
+    "classified": 3211,
+    "killed": 2001,
+    "survived": 1210,
+    "total": 3292
   }
 }

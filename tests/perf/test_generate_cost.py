@@ -67,19 +67,17 @@ def test_generate_schema_sizes() -> None:
 @pytest.mark.skipif(not os.getenv("RUN_PERF", ""), reason="RUN_PERF=1 to run performance benchmarks")
 def test_generate_example_sizes() -> None:
     """Measure few-shot example sizes (currently slimmed)."""
-    from src.prompts import ARCHITECTURE_DESIGN_EXAMPLE, ARCHITECTURE_EVALUATION_EXAMPLE, ANALYSIS_RESULT_EXAMPLE
+    from src.prompts import ARCHITECTURE_DESIGN_EXAMPLE, ARCHITECTURE_EVALUATION_EXAMPLE
 
     example_chars = len(ARCHITECTURE_DESIGN_EXAMPLE)
     eval_example_chars = len(ARCHITECTURE_EVALUATION_EXAMPLE)
-    analysis_example_chars = len(ANALYSIS_RESULT_EXAMPLE)
 
-    total_chars = example_chars + eval_example_chars + analysis_example_chars
+    total_chars = example_chars + eval_example_chars
 
     print(f"\n{'Few-shot examples (chars)':<40} {'Size':>12}")
     print(f"{'=' * 52}")
     print(f"{'ARCHITECTURE_DESIGN_EXAMPLE':<40} {example_chars:>12,}")
     print(f"{'ARCHITECTURE_EVALUATION_EXAMPLE':<40} {eval_example_chars:>12,}")
-    print(f"{'ANALYSIS_RESULT_EXAMPLE':<40} {analysis_example_chars:>12,}")
     print(f"{'Total':<40} {total_chars:>12,}")
 
     total_tokens = total_chars // 4

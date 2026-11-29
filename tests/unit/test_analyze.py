@@ -27,7 +27,6 @@ Test Case IDs: UT-13, IT-2
 
 Validates:
 - FR-221: AnalyzeArchitectureTool class exists
-- E-2: No patterns found for domain handling (ERR_002)
 - E-9: LLM provider returned error handling (ERR_009)
 """
 
@@ -363,30 +362,6 @@ class TestAnalyzeArchitectureErrorHandling:
         with pytest.raises(ToolError):
             await tool.analyze(requirements="System needs high scalability", domain="microservices")
 
-    @pytest.mark.asyncio
-    async def test_no_patterns_error_returns_empty_result(self, mock_agent, mock_pipeline):
-        """
-        E-2: ERR_002 - No patterns found for domain (HTTP 404, severity: info)
-
-        given_precondition: No patterns found for domain
-        when_action: analyze() is called
-        then_outcome: Empty result is returned with warning message
-        """
-        # Given: Pipeline raises error indicating no patterns found
-        mock_pipeline.analyze.side_effect = Exception("no patterns found for domain")
-
-        tool = AnalyzeArchitectureTool(agent=mock_agent, pipeline=mock_pipeline)
-
-        # When: Calling analyze
-        output = await tool.analyze(requirements="System needs high scalability", domain="unknown-domain")
-
-        # Then: Should return empty result with warning
-        assert output["strengths"] == []
-        assert len(output["weaknesses"]) > 0
-        assert "No patterns found" in output["weaknesses"][0]
-        assert output["recommended_style"] == "layered-monolith"
-        assert output["selected_patterns"] == []
-
     def test_is_llm_error_detects_llm_errors(self, mock_agent, mock_pipeline):
         """
         E-9: Error detection helper method
@@ -405,23 +380,3 @@ class TestAnalyzeArchitectureErrorHandling:
 
         # Then: Should return True for LLMError
         assert tool._is_llm_error(error) is True
-
-    def test_is_no_patterns_error_detects_pattern_errors(self, mock_agent, mock_pipeline):
-        """
-        E-2: Error detection helper method
-
-        given_precondition: Exception with "no patterns" message
-        when_action: _is_no_patterns_error() is called
-        then_outcome: Returns True for no patterns errors
-        """
-        # Given: Tool is initialized
-        tool = AnalyzeArchitectureTool(agent=mock_agent, pipeline=mock_pipeline)
-
-        # When: Checking various error messages
-        assert tool._is_no_patterns_error(Exception("no patterns found")) is True
-        assert tool._is_no_patterns_error(Exception("no pattern found")) is True
-        assert tool._is_no_patterns_error(Exception("pattern not found")) is True
-        assert tool._is_no_patterns_error(Exception("empty result")) is True
-
-        # Then: Should return False for other errors
-        assert tool._is_no_patterns_error(Exception("connection timeout")) is False
