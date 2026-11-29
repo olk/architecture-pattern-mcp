@@ -874,7 +874,7 @@ All three images are published to two registries simultaneously:
 | TEI embedder | `olkowa/pattern-tei-embed-gpu` | `ghcr.io/olk/pattern-tei-embed-gpu` | `$(DOCKER_TAG)`, `latest` |
 | TEI reranker | `olkowa/pattern-tei-rerank-gpu` | `ghcr.io/olk/pattern-tei-rerank-gpu` | `$(DOCKER_TAG)`, `latest` |
 
-All three images share the same `$(DOCKER_TAG)` (the version from `pyproject.toml`), so `tei:1.1.5` always ships with `mcp:1.1.5`. The `-gpu` repos are shared with the sibling `design-pattern-mcp` (identical models, identical TEI tag); the un-suffixed `pattern-tei-*` repos hold the retired ORT/ONNX builds. Blob deduplication keeps re-tagging unchanged TEI images cheap, and TEI pushes can be skipped when the sidecars are unchanged.
+All three images share the same `$(DOCKER_TAG)` (the version from `pyproject.toml`), so `tei:1.2.0` always ships with `mcp:1.2.0`. The `-gpu` repos are shared with the sibling `design-pattern-mcp` (identical models, identical TEI tag); the un-suffixed `pattern-tei-*` repos hold the retired ORT/ONNX builds. Blob deduplication keeps re-tagging unchanged TEI images cheap, and TEI pushes can be skipped when the sidecars are unchanged.
 
 > **Bandwidth note:** the TEI embedder image is ~7.3 GB (safetensors weights baked in; reranker ~6.7 GB — sibling-measured for the identical model pair). First push to each registry is ~7 GB upload. Subsequent pushes are incremental — only changed layers are transferred.
 
