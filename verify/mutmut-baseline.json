@@ -1,11 +1,11 @@
 {
   "functions": {
     "src/agent.py::__init__": {
-      "classified": 89,
-      "kill_ratio": 0.236,
-      "killed": 21,
+      "classified": 92,
+      "kill_ratio": 0.3261,
+      "killed": 30,
       "other": 0,
-      "survived": 68,
+      "survived": 62,
       "survivor_keys": [
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_1",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_10",
@@ -36,30 +36,21 @@
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_39",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_40",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_41",
-        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_44",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_45",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_46",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_47",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_48",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_49",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_50",
-        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_51",
-        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_52",
-        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_53",
-        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_56",
-        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_57",
-        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_58",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_59",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_60",
-        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_61",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_62",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_63",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_64",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_65",
-        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_66",
+        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_67",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_68",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_69",
-        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_70",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_71",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_72",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_73",
@@ -74,9 +65,12 @@
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_82",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_83",
         "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_84",
-        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_85"
+        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_85",
+        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_86",
+        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_87",
+        "src.agent.x\u01c1SoftwareArchitectAgent\u01c1__init____mutmut_88"
       ],
-      "total": 89
+      "total": 92
     },
     "src/agent.py::_generate_structured_once": {
       "classified": 34,
@@ -333,10 +327,211 @@
       "classified": 0,
       "kill_ratio": null,
       "killed": 0,
-      "other": 39,
+      "other": 33,
       "survived": 0,
       "survivor_keys": [],
-      "total": 39
+      "total": 33
+    },
+    "src/patterns/embedder.py::resolve_model_name": {
+      "classified": 5,
+      "kill_ratio": 1.0,
+      "killed": 5,
+      "other": 0,
+      "survived": 0,
+      "survivor_keys": [],
+      "total": 5
+    },
+    "src/patterns/embedding_cache.py::_length_prefixed": {
+      "classified": 11,
+      "kill_ratio": 0.8182,
+      "killed": 9,
+      "other": 0,
+      "survived": 2,
+      "survivor_keys": [
+        "src.patterns.embedding_cache.x__length_prefixed__mutmut_10",
+        "src.patterns.embedding_cache.x__length_prefixed__mutmut_4"
+      ],
+      "total": 11
+    },
+    "src/patterns/embedding_cache.py::_manifest_from_object": {
+      "classified": 78,
+      "kill_ratio": 0.641,
+      "killed": 50,
+      "other": 0,
+      "survived": 28,
+      "survivor_keys": [
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_11",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_12",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_19",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_2",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_3",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_31",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_32",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_33",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_38",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_4",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_40",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_41",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_42",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_48",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_49",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_5",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_50",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_52",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_56",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_57",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_58",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_60",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_61",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_62",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_66",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_67",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_68",
+        "src.patterns.embedding_cache.x__manifest_from_object__mutmut_7"
+      ],
+      "total": 78
+    },
+    "src/patterns/embedding_cache.py::_write_manifest": {
+      "classified": 19,
+      "kill_ratio": 0.7368,
+      "killed": 14,
+      "other": 0,
+      "survived": 5,
+      "survivor_keys": [
+        "src.patterns.embedding_cache.x__write_manifest__mutmut_10",
+        "src.patterns.embedding_cache.x__write_manifest__mutmut_12",
+        "src.patterns.embedding_cache.x__write_manifest__mutmut_15",
+        "src.patterns.embedding_cache.x__write_manifest__mutmut_7",
+        "src.patterns.embedding_cache.x__write_manifest__mutmut_8"
+      ],
+      "total": 19
+    },
+    "src/patterns/embedding_cache.py::compute_fingerprint": {
+      "classified": 5,
+      "kill_ratio": 0.8,
+      "killed": 4,
+      "other": 0,
+      "survived": 1,
+      "survivor_keys": [
+        "src.patterns.embedding_cache.x_compute_fingerprint__mutmut_2"
+      ],
+      "total": 5
+    },
+    "src/patterns/embedding_cache.py::corpus_fingerprint": {
+      "classified": 6,
+      "kill_ratio": 0.8333,
+      "killed": 5,
+      "other": 0,
+      "survived": 1,
+      "survivor_keys": [
+        "src.patterns.embedding_cache.x_corpus_fingerprint__mutmut_4"
+      ],
+      "total": 6
+    },
+    "src/patterns/embedding_cache.py::load_cached_index": {
+      "classified": 28,
+      "kill_ratio": 0.6071,
+      "killed": 17,
+      "other": 0,
+      "survived": 11,
+      "survivor_keys": [
+        "src.patterns.embedding_cache.x_load_cached_index__mutmut_14",
+        "src.patterns.embedding_cache.x_load_cached_index__mutmut_15",
+        "src.patterns.embedding_cache.x_load_cached_index__mutmut_16",
+        "src.patterns.embedding_cache.x_load_cached_index__mutmut_17",
+        "src.patterns.embedding_cache.x_load_cached_index__mutmut_18",
+        "src.patterns.embedding_cache.x_load_cached_index__mutmut_22",
+        "src.patterns.embedding_cache.x_load_cached_index__mutmut_23",
+        "src.patterns.embedding_cache.x_load_cached_index__mutmut_24",
+        "src.patterns.embedding_cache.x_load_cached_index__mutmut_25",
+        "src.patterns.embedding_cache.x_load_cached_index__mutmut_26",
+        "src.patterns.embedding_cache.x_load_cached_index__mutmut_28"
+      ],
+      "total": 28
+    },
+    "src/patterns/embedding_cache.py::load_manifest": {
+      "classified": 18,
+      "kill_ratio": 0.3889,
+      "killed": 7,
+      "other": 0,
+      "survived": 11,
+      "survivor_keys": [
+        "src.patterns.embedding_cache.x_load_manifest__mutmut_10",
+        "src.patterns.embedding_cache.x_load_manifest__mutmut_11",
+        "src.patterns.embedding_cache.x_load_manifest__mutmut_12",
+        "src.patterns.embedding_cache.x_load_manifest__mutmut_13",
+        "src.patterns.embedding_cache.x_load_manifest__mutmut_14",
+        "src.patterns.embedding_cache.x_load_manifest__mutmut_15",
+        "src.patterns.embedding_cache.x_load_manifest__mutmut_16",
+        "src.patterns.embedding_cache.x_load_manifest__mutmut_17",
+        "src.patterns.embedding_cache.x_load_manifest__mutmut_18",
+        "src.patterns.embedding_cache.x_load_manifest__mutmut_4",
+        "src.patterns.embedding_cache.x_load_manifest__mutmut_6"
+      ],
+      "total": 18
+    },
+    "src/patterns/embedding_cache.py::persist_index": {
+      "classified": 32,
+      "kill_ratio": 0.4688,
+      "killed": 15,
+      "other": 0,
+      "survived": 17,
+      "survivor_keys": [
+        "src.patterns.embedding_cache.x_persist_index__mutmut_1",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_15",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_16",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_17",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_18",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_19",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_22",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_23",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_24",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_25",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_26",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_27",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_28",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_29",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_3",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_30",
+        "src.patterns.embedding_cache.x_persist_index__mutmut_6"
+      ],
+      "total": 32
+    },
+    "src/patterns/embedding_cache.py::probe_matches": {
+      "classified": 35,
+      "kill_ratio": 0.7714,
+      "killed": 27,
+      "other": 0,
+      "survived": 8,
+      "survivor_keys": [
+        "src.patterns.embedding_cache.x_probe_matches__mutmut_12",
+        "src.patterns.embedding_cache.x_probe_matches__mutmut_14",
+        "src.patterns.embedding_cache.x_probe_matches__mutmut_21",
+        "src.patterns.embedding_cache.x_probe_matches__mutmut_29",
+        "src.patterns.embedding_cache.x_probe_matches__mutmut_34",
+        "src.patterns.embedding_cache.x_probe_matches__mutmut_35",
+        "src.patterns.embedding_cache.x_probe_matches__mutmut_7",
+        "src.patterns.embedding_cache.x_probe_matches__mutmut_9"
+      ],
+      "total": 35
+    },
+    "src/patterns/embedding_cache.py::remove_manifest": {
+      "classified": 4,
+      "kill_ratio": 1.0,
+      "killed": 4,
+      "other": 0,
+      "survived": 0,
+      "survivor_keys": [],
+      "total": 4
+    },
+    "src/patterns/embedding_cache.py::resolve_cache_dir": {
+      "classified": 9,
+      "kill_ratio": 1.0,
+      "killed": 9,
+      "other": 0,
+      "survived": 0,
+      "survivor_keys": [],
+      "total": 9
     },
     "src/patterns/loader.py::__init__": {
       "classified": 12,
@@ -2288,11 +2483,11 @@
   },
   "modules": {
     "src/agent.py": {
-      "classified": 156,
-      "kill_ratio": 0.3846,
-      "killed": 60,
-      "survived": 96,
-      "total": 156
+      "classified": 159,
+      "kill_ratio": 0.434,
+      "killed": 69,
+      "survived": 90,
+      "total": 159
     },
     "src/config_expansion.py": {
       "classified": 30,
@@ -2323,11 +2518,18 @@
       "total": 9
     },
     "src/patterns/embedder.py": {
-      "classified": 36,
-      "kill_ratio": 0.8889,
-      "killed": 32,
+      "classified": 41,
+      "kill_ratio": 0.9024,
+      "killed": 37,
       "survived": 4,
-      "total": 115
+      "total": 114
+    },
+    "src/patterns/embedding_cache.py": {
+      "classified": 245,
+      "kill_ratio": 0.6571,
+      "killed": 161,
+      "survived": 84,
+      "total": 245
     },
     "src/patterns/loader.py": {
       "classified": 150,
@@ -2417,19 +2619,19 @@
   "run": {
     "config_fingerprint": {
       "test_execution": "7229183f5cf8",
-      "test_selection": "12a2e360efc0",
+      "test_selection": "bd7b247be380",
       "timeout": "938eb71709f6",
       "type_check": "2e38e77b22c3"
     },
-    "git_commit": "45a3f4c6addcf3e61ede876bd4d0ee90e615ef74",
+    "git_commit": "80d5140c57028e1a55ceffc39d8786039080afb3",
     "scratch_dir": "/home/graemer/Projekte/Python/architecture-pattern-mcp/mutants",
-    "stats_time": 24.428145065
+    "stats_time": 27.175654533
   },
   "schema": 1,
   "totals": {
-    "classified": 2982,
-    "killed": 1830,
-    "survived": 1152,
-    "total": 3069
+    "classified": 3235,
+    "killed": 2005,
+    "survived": 1230,
+    "total": 3316
   }
 }
